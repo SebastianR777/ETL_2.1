@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Normalizador ETL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+
+    /* ── TEMA OSCURO (default) ── */
+    :root{
+      --bg-page:#080c14;
+      --bg-card:rgba(255,255,255,.035);
+      --bg-card-hover:rgba(255,255,255,.055);
+      --border:rgba(255,255,255,.07);
+      --border-strong:rgba(255,255,255,.13);
+      --text-primary:#e2e8f8;
+      --text-secondary:#8a9bbf;
+      --text-muted:#3d4e6a;
+      --accent:#7aa0ff;
+      --accent-bg:rgba(99,140,255,.15);
+      --accent-border:rgba(99,140,255,.28);
+      --zona-bg:rgba(99,140,255,.04);
+      --zona-border:rgba(99,140,255,.22);
+      --zona-hover:rgba(99,140,255,.09);
+      --btn-primary-bg:#2a4aad;
+      --btn-primary-color:#c8d8ff;
+      --stat-bg:rgba(255,255,255,.03);
+      --stat-ok-bg:rgba(74,222,128,.05);
+      --stat-ok-border:rgba(74,222,128,.15);
+      --stat-ok-color:#4ade80;
+      --stat-err-bg:rgba(248,113,113,.05);
+      --stat-err-border:rgba(248,113,113,.15);
+      --stat-err-color:#f87171;
+      --stat-warn-bg:rgba(251,191,36,.05);
+      --stat-warn-border:rgba(251,191,36,.15);
+      --stat-warn-color:#fbbe2471;
+      --th-bg:rgba(255,255,255,.03);
+      --td-hover:rgba(255,255,255,.02);
+      --td-border:rgba(255,255,255,.04);
+      --nuevo:#4ade80;
+      --viejo:#f87171;
+      --code-bg:rgba(255,255,255,.07);
+      --input-bg:rgba(255,255,255,.05);
+      --input-border:rgba(255,255,255,.1);
+      --op-bg:rgba(255,255,255,.03);
+      --op-border:rgba(255,255,255,.07);
+      --pill-bg:rgba(99,140,255,.12);
+      --pill-color:#7aa0ff;
+      --pill-border:rgba(99,140,255,.25);
+      --pill-off-bg:rgba(255,255,255,.04);
+      --pill-off-color:#3d4e6a;
+      --scroll-border:rgba(255,255,255,.06);
+      --tab-active-color:#7aa0ff;
+      --tab-color:#5a6a8a;
+      --tab-border:rgba(255,255,255,.06);
+      --h1-color:#f0f4ff;
+      --h3-color:#c8d8ff;
+      --spinner-track:rgba(255,255,255,.1);
+      --note-color:#5a6a8a;
+      --fn-color:#7aa0ff;
+      --sep-label:#5a6a8a;
+      --hr-color:rgba(255,255,255,.05);
+    }
+
+    /* ── TEMA CLARO ── */
+    body.light{
+      --bg-page:#f0f4fa;
+      --bg-card:#ffffff;
+      --bg-card-hover:#f8faff;
+      --border:#e2e8f0;
+      --border-strong:#c7d5e8;
+      --text-primary:#1e293b;
+      --text-secondary:#475569;
+      --text-muted:#94a3b8;
+      --accent:#2563eb;
+      --accent-bg:#eff6ff;
+      --accent-border:#93c5fd;
+      --zona-bg:#f8fbff;
+      --zona-border:#93c5fd;
+      --zona-hover:#eff6ff;
+      --btn-primary-bg:#2563eb;
+      --btn-primary-color:#ffffff;
+      --stat-bg:#f0f4ff;
+      --stat-ok-bg:#f0fdf4;
+      --stat-ok-border:#bbf7d0;
+      --stat-ok-color:#16a34a;
+      --stat-err-bg:#fff5f5;
+      --stat-err-border:#fecaca;
+      --stat-err-color:#dc2626;
+      --stat-warn-bg:#fffbeb;
+      --stat-warn-border:#fde68a;
+      --stat-warn-color:#d97706;
+      --th-bg:#f0f4ff;
+      --td-hover:#fafbff;
+      --td-border:#f1f5f9;
+      --nuevo:#16a34a;
+      --viejo:#dc2626;
+      --code-bg:#f1f5f9;
+      --input-bg:#ffffff;
+      --input-border:#cbd5e1;
+      --op-bg:#fafafa;
+      --op-border:#e2e8f0;
+      --pill-bg:#eff6ff;
+      --pill-color:#1d4ed8;
+      --pill-border:#93c5fd;
+      --pill-off-bg:#f1f5f9;
+      --pill-off-color:#94a3b8;
+      --scroll-border:#e2e8f0;
+      --tab-active-color:#2563eb;
+      --tab-color:#64748b;
+      --tab-border:#e2e8f0;
+      --h1-color:#1e40af;
+      --h3-color:#1e293b;
+      --spinner-track:#e2e8f0;
+      --note-color:#64748b;
+      --fn-color:#2563eb;
+      --sep-label:#475569;
+      --hr-color:#e2e8f0;
+    }
+
+    html,body{min-height:100%;transition:background .4s,color .4s}
+    body{
+      font-family:'Space Grotesk',system-ui,sans-serif;
+      background:var(--bg-page);
+      color:var(--text-primary);
+      position:relative;
+      overflow-x:hidden;
+    }
+
+    /* ── CANVAS FONDO ── */
+    #sky-canvas{
+      position:fixed;top:0;left:0;width:100%;height:100%;
+      pointer-events:none;z-index:0;
+      transition:opacity .6s;
+    }
+    body.light #sky-canvas{opacity:0}
+
+    /* ── WRAPPER ── */
+    .page-wrap{
+      position:relative;z-index:2;
+      max-width:1000px;margin:0 auto;padding:36px 1.2rem 60px;
+    }
+
+    /* ── TOGGLE BOTÓN ── */
+    #theme-toggle{
+      position:fixed;top:18px;right:22px;z-index:100;
+      width:46px;height:46px;border-radius:50%;
+      border:1.5px solid var(--accent-border);
+      background:var(--accent-bg);
+      cursor:pointer;font-size:20px;
+      display:flex;align-items:center;justify-content:center;
+      transition:background .3s,border-color .3s,transform .2s;
+      box-shadow:0 2px 12px rgba(0,0,0,.25);
+    }
+    #theme-toggle:hover{transform:scale(1.1)}
+    #theme-toggle .icon-moon{display:block}
+    #theme-toggle .icon-sun{display:none}
+    body.light #theme-toggle .icon-moon{display:none}
+    body.light #theme-toggle .icon-sun{display:block}
+
+    /* ── HEADER ── */
+    h1{
+      font-size:1.7rem;font-weight:600;
+      color:var(--h1-color);
+      margin-bottom:.1rem;letter-spacing:-.3px;
+    }
+    .sub{color:var(--text-muted);margin:.2rem 0 1.5rem;font-size:.95rem}
+
+    /* ── CARD ── */
+    .card{
+      background:var(--bg-card);
+      border:1px solid var(--border);
+      border-radius:14px;padding:1.4rem;
+      margin-bottom:1.4rem;
+      transition:background .3s,border-color .3s;
+    }
+    h3{margin:.2rem 0 1rem;font-size:1.05rem;color:var(--h3-color)}
+
+    /* ── TABS ── */
+    .tabs{display:flex;gap:.4rem;margin-bottom:1rem;flex-wrap:wrap;border-bottom:1px solid var(--tab-border);padding-bottom:0}
+    .tab{
+      padding:.45rem 1.1rem;border-radius:7px 7px 0 0;
+      border:none;border-bottom:2px solid transparent;
+      cursor:pointer;font-weight:600;
+      color:var(--tab-color);background:transparent;
+      font-size:.88rem;transition:.15s;
+      font-family:'Space Grotesk',sans-serif;
+      margin-bottom:-1px;
+    }
+    .tab:hover{color:var(--accent)}
+    .tab.active{color:var(--tab-active-color);border-bottom-color:var(--tab-active-color)}
+
+    /* ── ZONA CARGA ── */
+    .zona{
+      display:flex;align-items:center;justify-content:center;gap:.6rem;
+      width:100%;border:2px dashed var(--zona-border);border-radius:10px;
+      padding:1.4rem;text-align:center;cursor:pointer;
+      color:var(--accent);font-weight:600;font-size:.95rem;
+      background:var(--zona-bg);transition:.15s;
+    }
+    .zona:hover{background:var(--zona-hover);border-color:var(--accent)}
+    .zona svg{flex-shrink:0}
+    input[type=file]{display:none}
+    .fn{margin:.35rem 0 0;color:var(--fn-color);font-size:.82rem;min-height:1rem}
+
+    /* ── BUTTONS ── */
+    .btn{display:inline-flex;align-items:center;gap:.4rem;border:none;padding:.5rem 1.4rem;border-radius:7px;font-size:.9rem;font-weight:600;cursor:pointer;transition:.15s;margin-top:.7rem;font-family:'Space Grotesk',sans-serif}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    .btn-blue{background:var(--btn-primary-bg);color:var(--btn-primary-color)}
+    .btn-blue:hover:not(:disabled){filter:brightness(1.15)}
+    .btn-green{background:var(--stat-ok-bg);color:var(--stat-ok-color);border:1px solid var(--stat-ok-border)}
+    .btn-green:hover:not(:disabled){filter:brightness(.95)}
+    .btn-orange{background:#ea580c;color:#fff}.btn-orange:hover:not(:disabled){background:#c2410c}
+    .btn-violet{background:#7c3aed;color:#fff}.btn-violet:hover:not(:disabled){background:#6d28d9}
+    .btn-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+
+    /* ── STATS ── */
+    .stats{display:flex;gap:.7rem;flex-wrap:wrap;margin-bottom:1rem}
+    .stat{background:var(--stat-bg);border:1px solid var(--border);border-radius:9px;padding:.65rem 1rem;text-align:center;flex:1;min-width:70px;transition:background .3s}
+    .stat .num{font-size:1.5rem;font-weight:700;color:var(--accent);font-family:'JetBrains Mono',monospace}
+    .stat .lbl{font-size:.73rem;color:var(--text-muted);margin-top:.1rem}
+    .stat.ok{background:var(--stat-ok-bg);border-color:var(--stat-ok-border)}.stat.ok .num{color:var(--stat-ok-color)}
+    .stat.err{background:var(--stat-err-bg);border-color:var(--stat-err-border)}.stat.err .num{color:var(--stat-err-color)}
+    .stat.warn{background:var(--stat-warn-bg);border-color:var(--stat-warn-border)}.stat.warn .num{color:var(--stat-warn-color)}
+
+    /* ── TABLE ── */
+    .scroll{max-height:360px;overflow-y:auto;border:1px solid var(--scroll-border);border-radius:9px}
+    table{width:100%;border-collapse:collapse;font-size:.83rem}
+    th{background:var(--th-bg);padding:.45rem .6rem;text-align:left;color:var(--text-secondary);position:sticky;top:0;font-size:.8rem;border-bottom:1px solid var(--border)}
+    td{padding:.38rem .6rem;border-top:1px solid var(--td-border);color:var(--text-primary)}
+    tr:hover td{background:var(--td-hover)}
+    .nuevo{color:var(--nuevo);font-weight:500}
+    .viejo{color:var(--viejo)}
+
+    /* ── UTIL ── */
+    .hidden{display:none}
+    .panel{display:none}.panel.active{display:block}
+    .spinner{display:inline-block;width:15px;height:15px;border:2.5px solid var(--spinner-track);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:4px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .note{font-size:.8rem;color:var(--note-color);margin:.35rem 0 0}
+    code{background:var(--code-bg);padding:1px 5px;border-radius:4px;font-size:.82em;font-family:'JetBrains Mono',monospace;color:var(--accent)}
+    hr{border:none;border-top:1px solid var(--hr-color);margin:1rem 0}
+
+    /* ── GENÉRICO ── */
+    select,input[type=text]{
+      padding:.42rem .7rem;border:1px solid var(--input-border);
+      border-radius:7px;font-size:.88rem;
+      background:var(--input-bg);color:var(--text-primary);
+      font-family:'Space Grotesk',sans-serif;
+      transition:background .3s,border-color .3s;
+    }
+    select:focus,input[type=text]:focus{outline:2px solid var(--accent);border-color:transparent}
+    .op-grid{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin:.7rem 0}
+    .op-item{display:flex;align-items:center;gap:.5rem;font-size:.88rem;cursor:pointer;padding:.3rem .5rem;border-radius:6px;border:1px solid var(--op-border);background:var(--op-bg);color:var(--text-primary);transition:.15s}
+    .op-item:hover{background:var(--accent-bg);border-color:var(--accent-border)}
+    .op-item input[type=checkbox]{display:inline;width:15px;height:15px;cursor:pointer;accent-color:var(--accent)}
+    .col-pill{display:inline-flex;align-items:center;gap:.35rem;background:var(--pill-bg);color:var(--pill-color);border-radius:20px;padding:.25rem .75rem;font-size:.82rem;margin:.2rem;cursor:pointer;border:1.5px solid var(--pill-border);user-select:none;transition:.1s}
+    .col-pill:hover{filter:brightness(1.1)}
+    .col-pill.off{background:var(--pill-off-bg);color:var(--pill-off-color);border-color:var(--border)}
+    .col-pill input{display:none}
+    .sep-row{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;margin:.6rem 0}
+    .sep-row label{font-size:.88rem;font-weight:600;color:var(--sep-label)}
+
+    /* ── SCROLLBAR ── */
+    .scroll::-webkit-scrollbar{width:5px}
+    .scroll::-webkit-scrollbar-track{background:transparent}
+    .scroll::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:4px}
+  </style>
+</head>
+<body>
+
+<canvas id="sky-canvas"></canvas>
+
+<button id="theme-toggle" onclick="toggleTema()" title="Cambiar tema">
+  <span class="icon-moon">🌙</span>
+  <span class="icon-sun">☀️</span>
+</button>
+
+<div class="page-wrap">
+
+<h1>📊 Normalizador ETL</h1>
+<p class="sub"></p>
+<p class="sub"></p>
+
+
+<!-- ── TABS ── -->
+<div class="tabs">
+  <button class="tab active" onclick="mostrarPanel('famosos',this)">👤 Famosos </button>
+  <button class="tab" onclick="mostrarPanel('lugares',this)">🗺 Lugares </button>
+  <button class="tab" onclick="mostrarPanel('generico',this)">🏙 Comunas</button>
+</div>
+
+<!-- ══ Leaflet CSS ══ -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<!-- ══════════════════════════════ FAMOSOS ══ -->
+<div id="panel-famosos" class="panel active">
+  <div class="card">
+    <h3>Cargar archivo de famosos</h3>
+    <p class="note" style="margin-bottom:.9rem">Formato: <code>Nombre - fecha</code> — acepta YYYY/MM/DD, DD-MM-YYYY, YYYY-MM-DD, DD/MM/YYYY, etc.</p>
+
+    <!-- Selector de modo -->
+    <div style="display:flex;gap:.5rem;margin-bottom:.9rem">
+      <button class="btn" id="btn-modo-archivo" onclick="setModoFamosos('archivo')" style="font-size:.8rem;padding:.35rem .9rem;background:var(--btn-primary-bg);color:var(--btn-primary-color)">📁 Archivo</button>
+      <button class="btn" id="btn-modo-texto" onclick="setModoFamosos('texto')" style="font-size:.8rem;padding:.35rem .9rem;background:var(--op-bg);color:var(--text-secondary);border:1px solid var(--border)">✏️ Ingresar texto</button>
+    </div>
+
+    <div id="modo-archivo-famosos">
+      <label class="zona" for="arch-famosos">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Seleccionar Archivo 
+      </label>
+      <input type="file" id="arch-famosos" accept=".txt,.TXT,.csv">
+      <p class="fn" id="fn-famosos"></p>
+    </div>
+
+    <div id="modo-texto-famosos" style="display:none">
+      <textarea id="txt-famosos-manual" placeholder="Un famoso por línea. Ej:&#10;Albert Einstein - 14/03/1879&#10;Marie Curie - 07/11/1867&#10;Nikola Tesla - 10/07/1856" style="width:100%;min-height:120px;padding:.7rem;background:var(--input-bg);border:1px solid var(--input-border);border-radius:6px;color:var(--text-primary);font-family:'JetBrains Mono',monospace;font-size:.83rem;resize:vertical;margin-bottom:.5rem"></textarea>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-blue" onclick="procesarFamosos()" id="btn-famosos">Procesar</button>
+      <button class="btn btn-green hidden" id="btn-dl-famosos" onclick="descargarFamosos()">⬇ Descargar JSON</button>
+    </div>
+  </div>
+
+  <div id="resultado-famosos" class="hidden">
+    <div class="card">
+      <h3>Resultado — Famosos</h3>
+      <div class="stats" id="stats-famosos"></div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>#</th><th>Nombre</th><th>Fecha Nacimiento (DD-MM-YYYY)</th><th>Edad</th><th>🎂</th><th>Imagen</th></tr></thead>
+          <tbody id="tabla-famosos"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Log de cambios</h3>
+      <div class="scroll">
+        <table><thead><tr><th>Línea</th><th>Acción</th></tr></thead>
+        <tbody id="tabla-cambios-famosos"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal imagen famoso -->
+  <div id="modal-famoso" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:9999;align-items:center;justify-content:center;flex-direction:column;gap:1rem">
+    <div style="background:var(--bg-card);border:1px solid var(--border-strong);border-radius:14px;padding:1.5rem 2rem;max-width:420px;width:90%;text-align:center;position:relative">
+      <button onclick="cerrarModalFamoso()" style="position:absolute;top:.7rem;right:.9rem;background:none;border:none;cursor:pointer;color:var(--text-secondary);font-size:1.3rem">✕</button>
+      <h3 id="modal-famoso-nombre" style="color:var(--h3-color);margin-bottom:.8rem;font-size:1.1rem"></h3>
+      <div id="modal-famoso-img-wrap" style="min-height:200px;display:flex;align-items:center;justify-content:center">
+        <span id="modal-famoso-spinner" style="display:none" class="spinner"></span>
+        <img id="modal-famoso-img" src="" alt="" style="max-width:100%;max-height:320px;border-radius:10px;display:none;object-fit:cover">
+        <p id="modal-famoso-noimg" style="display:none;color:var(--text-secondary);font-size:.88rem">No se encontró imagen para este famoso.</p>
+      </div>
+      <p id="modal-famoso-fecha" style="color:var(--text-secondary);font-size:.82rem;margin-top:.7rem"></p>
+      <p id="modal-famoso-fuente" style="color:var(--note-color);font-size:.75rem;margin-top:.3rem"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ LUGARES ══ -->
+<div id="panel-lugares" class="panel">
+  <div class="card">
+    <h3>Cargar archivo de lugares</h3>
+    <p class="note" style="margin-bottom:.9rem">Formato: <code>Nombre;Dirección;Lat,Lon</code></p>
+
+    <!-- Selector de modo -->
+    <div style="display:flex;gap:.5rem;margin-bottom:.9rem">
+      <button class="btn" id="btn-modo-arch-lug" onclick="setModoLugares('archivo')" style="font-size:.8rem;padding:.35rem .9rem;background:var(--btn-primary-bg);color:var(--btn-primary-color)">📁 Archivo</button>
+      <button class="btn" id="btn-modo-txt-lug" onclick="setModoLugares('texto')" style="font-size:.8rem;padding:.35rem .9rem;background:var(--op-bg);color:var(--text-secondary);border:1px solid var(--border)">✏️ Ingresar texto</button>
+    </div>
+
+    <div id="modo-archivo-lugares">
+      <label class="zona" for="arch-lugares">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Seleccionar Archivo 
+      </label>
+      <input type="file" id="arch-lugares" accept=".txt,.TXT,.csv">
+      <p class="fn" id="fn-lugares"></p>
+    </div>
+
+    <div id="modo-texto-lugares" style="display:none">
+      <textarea id="txt-lugares-manual" placeholder="Un lugar por línea. Ej:&#10;Eiffel Tower;Champ de Mars, 5 Av. Anatole France, Paris, France;48.8584,2.2945&#10;Coliseum;Piazza del Colosseo, Rome, Italy;41.8902,12.4922" style="width:100%;min-height:120px;padding:.7rem;background:var(--input-bg);border:1px solid var(--input-border);border-radius:6px;color:var(--text-primary);font-family:'JetBrains Mono',monospace;font-size:.83rem;resize:vertical;margin-bottom:.5rem"></textarea>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-blue" onclick="procesarLugares()" id="btn-lugares">Procesar</button>
+      <button class="btn btn-green hidden" id="btn-dl-lugares" onclick="descargarLugares()">⬇ Descargar JSON</button>
+    </div>
+  </div>
+
+  <div id="resultado-lugares" class="hidden">
+    <div class="card">
+      <h3>🌍 Mapa de Lugares Históricos</h3>
+      <p class="note" style="margin-bottom:.7rem">Haz clic en un marcador para ver los detalles y navegar a ese lugar.</p>
+      <div id="mapa-lugares" style="height:420px;border-radius:10px;border:1px solid var(--border-strong);overflow:hidden"></div>
+    </div>
+    <div class="card">
+      <h3>Tabla: Lugares</h3>
+      <div class="scroll"><table><thead><tr><th>ID</th><th>Nombre</th></tr></thead><tbody id="tabla-lugares"></tbody></table></div>
+    </div>
+    <div class="card">
+      <h3>Tabla: Direcciones</h3>
+      <div class="scroll"><table><thead><tr><th>lugar_id</th><th>Nombre Calle</th><th>N°</th><th>Ciudad / Prov.</th><th>País</th></tr></thead><tbody id="tabla-direcciones"></tbody></table></div>
+    </div>
+    <div class="card">
+      <h3>Tabla: Georeferencias</h3>
+      <div class="stats" id="stats-lugares"></div>
+      <div class="scroll"><table><thead><tr><th>lugar_id</th><th>Nombre</th><th>Latitud</th><th>Longitud</th><th>Ir</th></tr></thead><tbody id="tabla-georef"></tbody></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ COMUNAS CHILE ══ -->
+<div id="panel-generico" class="panel">
+  <div class="card">
+    <h3>🏙 Normalizar Comunas de Chile</h3>
+    <p class="note" style="margin-bottom:.9rem">
+      Ingresa comunas (una por línea o desde archivo). Se normalizan los nombres y puedes ver
+      datos oficiales de cada una (región, habitantes) con el botón <strong>🔍 Ver datos</strong>.
+    </p>
+
+    <!-- Selector de modo -->
+    <div style="display:flex;gap:.5rem;margin-bottom:.9rem">
+      <button class="btn" id="btn-modo-arch-gen" onclick="setModoGen('archivo')" style="font-size:.8rem;padding:.35rem .9rem;background:var(--btn-primary-bg);color:var(--btn-primary-color)">📁 Archivo</button>
+      <button class="btn" id="btn-modo-txt-gen" onclick="setModoGen('texto')" style="font-size:.8rem;padding:.35rem .9rem;background:var(--op-bg);color:var(--text-secondary);border:1px solid var(--border)">✏️ Ingresar texto</button>
+    </div>
+
+    <div id="modo-archivo-gen">
+      <label class="zona" for="arch-gen">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Seleccionar archivo (.txt / .csv)
+      </label>
+      <input type="file" id="arch-gen" accept=".txt,.TXT,.csv,.CSV">
+      <p class="fn" id="fn-gen"></p>
+    </div>
+
+    <div id="modo-texto-gen" style="display:none">
+      <textarea id="txt-gen-manual" placeholder="Una comuna por línea. Ej:&#10;concepcion&#10;talcahuano&#10;LA FLORIDA&#10;viña del mar&#10;TEMUCO" style="width:100%;min-height:120px;padding:.7rem;background:var(--input-bg);border:1px solid var(--input-border);border-radius:6px;color:var(--text-primary);font-family:'JetBrains Mono',monospace;font-size:.83rem;resize:vertical;margin-bottom:.5rem"></textarea>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-blue" onclick="procesarComunas()" id="btn-comunas">⚙ Normalizar</button>
+      <button class="btn btn-green hidden" id="btn-dl-comunas" onclick="descargarComunas()">⬇ Descargar JSON</button>
+    </div>
+  </div>
+
+  <!-- Resultado comunas -->
+  <div id="resultado-gen" class="hidden">
+    <div class="card">
+      <h3>Resultado — Comunas normalizadas</h3>
+      <div class="stats" id="stats-gen"></div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>#</th><th>Entrada</th><th>Nombre Normalizado</th><th>Log</th><th>Datos API</th></tr></thead>
+          <tbody id="tbody-gen"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Log de auditoría</h3>
+      <div class="scroll">
+        <table><thead><tr><th>Acción</th></tr></thead>
+        <tbody id="tbody-log-gen"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal datos de comuna -->
+  <div id="modal-comuna" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:9999;align-items:center;justify-content:center">
+    <div style="background:var(--bg-card);border:1px solid var(--border-strong);border-radius:14px;padding:1.5rem 2rem;max-width:440px;width:90%;position:relative">
+      <button onclick="cerrarModalComuna()" style="position:absolute;top:.7rem;right:.9rem;background:none;border:none;cursor:pointer;color:var(--text-secondary);font-size:1.3rem">✕</button>
+      <h3 id="modal-comuna-nombre" style="color:var(--h3-color);margin-bottom:1rem;font-size:1.1rem">—</h3>
+      <div id="modal-comuna-spinner" style="display:none;text-align:center;padding:1.5rem"><span class="spinner"></span> Consultando API…</div>
+      <div id="modal-comuna-body" style="display:none">
+        <table style="width:100%;font-size:.88rem">
+          <tbody>
+            <tr><td style="color:var(--text-secondary);padding:.3rem .2rem">Nombre oficial</td><td id="mc-nombre" style="font-weight:600;color:var(--nuevo)"></td></tr>
+            <tr><td style="color:var(--text-secondary);padding:.3rem .2rem">Región</td><td id="mc-region"></td></tr>
+            <tr><td style="color:var(--text-secondary);padding:.3rem .2rem">Provincia</td><td id="mc-provincia"></td></tr>
+            <tr><td style="color:var(--text-secondary);padding:.3rem .2rem">Habitantes</td><td id="mc-habitantes" style="font-family:'JetBrains Mono',monospace"></td></tr>
+            <tr><td style="color:var(--text-secondary);padding:.3rem .2rem">Fuente</td><td id="mc-fuente" style="font-size:.78rem;color:var(--note-color)"></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="modal-comuna-error" style="display:none;color:var(--viejo);font-size:.88rem;padding:.5rem 0">No se encontró esta comuna en la API oficial.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  ESTADO GLOBAL
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const HOY = new Date();
+let datosFamosos  = null;
+let datosLugares  = null;
+let datosGenerico = null;
+let datosComunas  = null;
+const comunasCache = {};
+
+// ── helpers UI ──
+function mostrarPanel(id, btn) {
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.getElementById("panel-"+id).classList.add("active");
+  btn.classList.add("active");
+}
+
+function fmtStat(n, lbl, color="#2563eb") {
+  return `<div class="stat"><div class="num" style="color:${color}">${n}</div><div class="lbl">${lbl}</div></div>`;
+}
+
+function leerArchivo(id, enc="utf-8") {
+  return new Promise((res,rej)=>{
+    const f = document.getElementById(id).files[0];
+    if (!f) { rej("No se seleccionó archivo."); return; }
+    const r = new FileReader();
+    r.onload = e => res(e.target.result);
+    r.onerror = () => rej("Error al leer archivo.");
+    r.readAsText(f, enc);
+  });
+}
+
+function blob(contenido, nombre, tipo) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([contenido],{type:tipo}));
+  a.download = nombre; a.click();
+}
+
+// labels de input file
+["arch-famosos","arch-lugares","arch-gen"].forEach(id => {
+  const map = {"arch-famosos":"fn-famosos","arch-lugares":"fn-lugares","arch-gen":"fn-gen"};
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("change", e => {
+    document.getElementById(map[id]).textContent = e.target.files[0]?.name || "";
+  });
+});
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  MODO ARCHIVO / TEXTO helpers
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+let modoFamosos = 'archivo', modoLugares = 'archivo', modoGen = 'archivo';
+
+function setModoFamosos(m) {
+  modoFamosos = m;
+  document.getElementById('modo-archivo-famosos').style.display = m==='archivo'?'':'none';
+  document.getElementById('modo-texto-famosos').style.display   = m==='texto'?'':'none';
+  const on='background:var(--btn-primary-bg);color:var(--btn-primary-color);border:none';
+  const off='background:var(--op-bg);color:var(--text-secondary);border:1px solid var(--border)';
+  document.getElementById('btn-modo-archivo').style.cssText = m==='archivo'?on:off;
+  document.getElementById('btn-modo-texto').style.cssText   = m==='texto'?on:off;
+}
+
+function setModoLugares(m) {
+  modoLugares = m;
+  document.getElementById('modo-archivo-lugares').style.display = m==='archivo'?'':'none';
+  document.getElementById('modo-texto-lugares').style.display   = m==='texto'?'':'none';
+  const on='background:var(--btn-primary-bg);color:var(--btn-primary-color);border:none';
+  const off='background:var(--op-bg);color:var(--text-secondary);border:1px solid var(--border)';
+  document.getElementById('btn-modo-arch-lug').style.cssText = m==='archivo'?on:off;
+  document.getElementById('btn-modo-txt-lug').style.cssText  = m==='texto'?on:off;
+}
+
+function setModoGen(m) {
+  modoGen = m;
+  document.getElementById('modo-archivo-gen').style.display = m==='archivo'?'':'none';
+  document.getElementById('modo-texto-gen').style.display   = m==='texto'?'':'none';
+  const on='background:var(--btn-primary-bg);color:var(--btn-primary-color);border:none';
+  const off='background:var(--op-bg);color:var(--text-secondary);border:1px solid var(--border)';
+  document.getElementById('btn-modo-arch-gen').style.cssText = m==='archivo'?on:off;
+  document.getElementById('btn-modo-txt-gen').style.cssText  = m==='texto'?on:off;
+}
+
+// helper: leer archivo o textarea
+function leerTextoFamosos() {
+  if (modoFamosos === 'archivo') return leerArchivo('arch-famosos');
+  const txt = document.getElementById('txt-famosos-manual').value.trim();
+  if (!txt) return Promise.reject('No ingresaste ningún famoso.');
+  return Promise.resolve(txt);
+}
+
+function leerTextoLugares() {
+  if (modoLugares === 'archivo') return leerArchivo('arch-lugares');
+  const txt = document.getElementById('txt-lugares-manual').value.trim();
+  if (!txt) return Promise.reject('No ingresaste ningún lugar.');
+  return Promise.resolve(txt);
+}
+
+function leerTextoGen() {
+  if (modoGen === 'archivo') return leerArchivo('arch-gen');
+  const txt = document.getElementById('txt-gen-manual').value.trim();
+  if (!txt) return Promise.reject('No ingresaste ningún dato.');
+  return Promise.resolve(txt);
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  API WIKIPEDIA — gratuita, sin API key, cubre todos los famosos
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const famososCache = {};  // nombre → {img, fuente, nombre} | null
+
+async function buscarImagenFamoso(nombre) {
+  const key = nombre.toLowerCase().trim();
+  if (key in famososCache) return famososCache[key];
+
+  try {
+    // Paso 1: buscar el artículo más relevante para el nombre dado
+    const searchUrl = `https://en.wikipedia.org/w/api.php?origin=*&action=query&list=search&srsearch=${encodeURIComponent(nombre)}&srlimit=1&format=json`;
+    const searchResp = await fetch(searchUrl);
+    const searchData = await searchResp.json();
+    const hits = searchData?.query?.search;
+    if (!hits || !hits.length) {
+      famososCache[key] = null;
+      return null;
+    }
+    const titulo = hits[0].title;
+
+    // Paso 2: obtener imagen principal (pageimage) del artículo encontrado
+    const imgUrl = `https://en.wikipedia.org/w/api.php?origin=*&action=query&titles=${encodeURIComponent(titulo)}&prop=pageimages&pithumbsize=400&format=json`;
+    const imgResp = await fetch(imgUrl);
+    const imgData = await imgResp.json();
+    const pages = imgData?.query?.pages;
+    const page = pages ? Object.values(pages)[0] : null;
+    const img = page?.thumbnail?.source || null;
+
+    const result = {
+      img,
+      fuente: "Wikipedia",
+      nombre: titulo,
+    };
+
+    famososCache[key] = result;
+    return result;
+
+  } catch(e) {
+    console.error(`[Wikipedia API] Error para "${nombre}":`, e);
+    famososCache[key] = null;
+    return null;
+  }
+}
+
+async function verImagenFamoso(nombre, fechaNac, edad) {
+  const modal = document.getElementById('modal-famoso');
+  const spinner = document.getElementById('modal-famoso-spinner');
+  const img = document.getElementById('modal-famoso-img');
+  const noImg = document.getElementById('modal-famoso-noimg');
+  const fuente = document.getElementById('modal-famoso-fuente');
+  const fechaEl = document.getElementById('modal-famoso-fecha');
+  document.getElementById('modal-famoso-nombre').textContent = nombre;
+  fechaEl.textContent = `Nacimiento: ${fechaNac}${edad!==null?' · '+edad+' años':''}`;
+  fuente.textContent = '';
+  img.style.display='none'; noImg.style.display='none'; spinner.style.display='inline-block';
+  modal.style.display='flex';
+  document.body.style.overflow='hidden';
+
+  const datos = await buscarImagenFamoso(nombre);
+  spinner.style.display='none';
+  if (datos && datos.img) {
+    img.src = datos.img;
+    img.alt = datos.nombre;
+    img.style.display='block';
+    fuente.textContent = `Fuente: ${datos.fuente} · ${datos.nombre}`;
+  } else {
+    noImg.style.display='block';
+    fuente.textContent = 'No se encontró imagen en Wikipedia.';
+  }
+}
+
+function cerrarModalFamoso() {
+  document.getElementById('modal-famoso').style.display='none';
+  document.body.style.overflow='';
+}
+document.getElementById('modal-famoso').addEventListener('click', function(e){
+  if(e.target===this) cerrarModalFamoso();
+});
+
+
+
+// ── mutuo excluyente: título vs lower vs upper (solo si existen en el DOM) ──
+["op-title","op-lower","op-upper"].forEach(id => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener("change", function() {
+    if (this.checked) {
+      ["op-title","op-lower","op-upper"].filter(x=>x!==id)
+        .forEach(x => { const n=document.getElementById(x); if(n) n.checked=false; });
+    }
+  });
+});
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  FAMOSOS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function parsearFecha(txt) {
+  txt = txt.trim();
+  if (/a\.?c\.?|alrededor/i.test(txt)) return null;
+  let m;
+
+  // Año negativo (ej: -69/01/15)
+  m = txt.match(/^(-\d+)[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+  if (m) return {anio:+m[1], mes:+m[2], dia:+m[3], errorAnioNegativo: true};
+
+  // YYYY/MM/DD o YYYY-MM-DD — año al frente, sin ambigüedad
+  m = txt.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+  if (m) {
+    const anio=+m[1], mes=+m[2], dia=+m[3];
+    const errorRango = mes<1||mes>12||dia<1||dia>31||(mes===2&&dia>29)||([4,6,9,11].includes(mes)&&dia>30);
+    return {anio, mes, dia, errorRango};
+  }
+
+  // DD/MM/YYYY o MM/DD/YYYY — posible ambigüedad
+  m = txt.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  if (m) {
+    const anio=+m[3], parteA=+m[1], parteB=+m[2];
+    // Fuera de rango absoluto → error
+    if (parteA<1||parteB<1||parteA>31||parteB>12) {
+      return {anio, mes:parteB, dia:parteA, errorRango: true};
+    }
+    // Ambigua: ambas partes ≤ 12, no se puede saber si es DD/MM o MM/DD
+    if (parteA<=12 && parteB<=12) {
+      return {anio, mes:parteB, dia:parteA, ambigua: true};
+    }
+    // parteA > 12 → claramente es el día (DD/MM/YYYY)
+    return {anio, mes:parteB, dia:parteA, errorRango: false};
+  }
+  return null;
+}
+
+function calcularEdad(dia,mes,anio) {
+  let e = HOY.getFullYear()-anio;
+  if (HOY.getMonth()<mes-1||(HOY.getMonth()===mes-1&&HOY.getDate()<dia)) e--;
+  return e>=0?e:null;
+}
+
+function esCumple(dia,mes){return HOY.getDate()===dia&&HOY.getMonth()+1===mes;}
+
+async function procesarFamosos() {
+  const btn=document.getElementById("btn-famosos");
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span>Procesando…';
+  let texto;
+  try { texto = await leerTextoFamosos(); }
+  catch(e) { alert(e); btn.disabled=false; btn.textContent="Procesar"; return; }
+
+  const lineas  = texto.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const cambios=[], vistos=new Map(), registros=[];
+
+  for (let i=0;i<lineas.length;i++) {
+    let ln = lineas[i].replace(/^\d+\.\s*/,"");
+    const sep = ln.indexOf(" - ");
+    if (sep===-1) continue;
+    const nombreRaw=ln.slice(0,sep).trim(), fechaRaw=ln.slice(sep+3).trim();
+    // Normalizar nombre: Title Case + colapsar espacios + quitar chars de control
+    const nombre = nombreRaw
+      .replace(/[\x00-\x1f\x7f]/g,"")
+      .replace(/\s+/g," ").trim()
+      .toLowerCase()
+      .replace(/(?:^|[\s\-])\S/g, c => c.toUpperCase());
+    const p=parsearFecha(fechaRaw);
+    let fechaNorm, edad, cumple, errorFecha=null, ambiguaFecha=false;
+    if (!p) { fechaNorm=fechaRaw; edad=null; cumple=false; }
+    else {
+      const {anio,mes,dia,errorAnioNegativo,errorRango,ambigua}=p;
+      if (errorAnioNegativo) {
+        fechaNorm=fechaRaw; edad=null; cumple=false;
+        errorFecha="año negativo no válido";
+      } else if (errorRango) {
+        fechaNorm=`${String(dia).padStart(2,"0")}-${String(mes).padStart(2,"0")}-${anio}`;
+        edad=null; cumple=false;
+        errorFecha="fecha fuera de rango";
+      } else if (ambigua) {
+        fechaNorm=`${String(dia).padStart(2,"0")}-${String(mes).padStart(2,"0")}-${anio}`;
+        edad=calcularEdad(dia,mes,anio); cumple=esCumple(dia,mes);
+        ambiguaFecha=true;
+        cambios.push({linea:i+1,accion:`Fecha ambigua: '${fechaRaw}' puede ser DD/MM o MM/DD`});
+      } else {
+        fechaNorm=`${String(dia).padStart(2,"0")}-${String(mes).padStart(2,"0")}-${anio}`;
+        edad=calcularEdad(dia,mes,anio); cumple=esCumple(dia,mes);
+        if (fechaRaw!==fechaNorm) cambios.push({linea:i+1,accion:`Fecha: '${fechaRaw}' → '${fechaNorm}'`});
+      }
+    }
+    const clave=nombre.toLowerCase()+"|"+fechaNorm.toLowerCase();
+    if (vistos.has(clave)) { cambios.push({linea:i+1,accion:`DUPLICADO (línea ${vistos.get(clave)})`}); continue; }
+    vistos.set(clave,i+1);
+    registros.push({nombre,fecha_nacimiento:fechaNorm,edad,es_cumpleanios:cumple,errorFecha,ambiguaFecha});
+  }
+
+  const dup=cambios.filter(c=>c.accion.startsWith("DUP")).length;
+  document.getElementById("stats-famosos").innerHTML=
+    fmtStat(lineas.length,"Leídos")+fmtStat(registros.length,"Únicos","#16a34a")+
+    fmtStat(dup,"Duplicados","#dc2626")+fmtStat(registros.filter(r=>r.es_cumpleanios).length,"Cumplen hoy 🎂","#f59e0b");
+
+  document.getElementById("tabla-famosos").innerHTML=registros.map((r,i)=>{
+    let tdClass="nuevo", nota="";
+    if (r.errorFecha) {
+      tdClass="viejo";
+      nota=` <span style="font-size:.75rem;color:#dc2626;font-weight:400">⚠ ${r.errorFecha}</span>`;
+    } else if (r.ambiguaFecha) {
+      tdClass="";
+      nota=` <span style="font-size:.75rem;color:#b45309;font-weight:400">? ¿DD/MM o MM/DD?</span>`;
+    }
+    const edadStr = r.edad!==null ? r.edad+" años" : "—";
+    const nombreEsc = r.nombre.replace(/'/g,"\\'").replace(/"/g,"&quot;");
+    const fechaEsc  = r.fecha_nacimiento.replace(/'/g,"\\'");
+    return `<tr ${r.es_cumpleanios?"style='background:#fefce8'":""}>
+      <td style="color:#94a3b8">${i+1}</td><td>${r.nombre}</td>
+      <td class="${tdClass}" style="${r.ambiguaFecha?"color:#b45309;font-weight:500":""}">${r.fecha_nacimiento}${nota}</td>
+      <td>${edadStr}</td>
+      <td>${r.es_cumpleanios?"🎂":""}</td>
+      <td><button class="btn" onclick="verImagenFamoso('${nombreEsc}','${fechaEsc}',${r.edad})" style="font-size:.75rem;padding:.25rem .7rem;background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent-border)">🖼 Ver</button></td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("tabla-cambios-famosos").innerHTML=
+    cambios.map(c=>`<tr><td style="color:#94a3b8">#${c.linea}</td><td>${c.accion}</td></tr>`).join("") ||
+    "<tr><td colspan='2' style='color:#94a3b8'>Sin cambios registrados</td></tr>";
+
+  const jsonStr=JSON.stringify({coleccion:"famosos",timestamp:new Date().toISOString(),
+    stats:{leidos:lineas.length,unicos:registros.length,duplicados:dup},registros,cambios},null,2);
+  datosFamosos={json:jsonStr};
+
+  document.getElementById("resultado-famosos").classList.remove("hidden");
+  document.getElementById("btn-dl-famosos").classList.remove("hidden");
+  btn.disabled=false; btn.textContent="Procesar";
+}
+
+function descargarFamosos(){
+  if (!datosFamosos) return;
+  blob(datosFamosos.json,"famosos_normalizados.json","application/json");
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  LUGARES
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function parsearDireccion(raw) {
+  if (!raw||!raw.trim()) return {nombre_calle:"",numero_calle:"",ciudad_estado_provincia:"",pais:""};
+  const p=raw.split(",").map(s=>s.trim()).filter(Boolean);
+  const pais=p.at(-1)||"", ciudad=p.at(-2)||"", calleStr=p.slice(0,-2).join(", ");
+  const nm=calleStr.match(/\b(\d+[A-Za-z]?)\b/);
+  const num=nm?nm[1]:"";
+  const calle=num?calleStr.replace(num,"").replace(/^[,\s]+|[,\s]+$/g,""):calleStr;
+  return {nombre_calle:calle,numero_calle:num,ciudad_estado_provincia:ciudad,pais};
+}
+
+let mapaLeaflet = null;
+
+async function procesarLugares() {
+  const btn=document.getElementById("btn-lugares");
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span>Procesando…';
+  let texto;
+  try { texto=await leerTextoLugares(); }
+  catch(e) { alert(e); btn.disabled=false; btn.textContent="Procesar"; return; }
+
+  let lineas=texto.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  if (lineas[0]&&lineas[0].includes("Nombre del lugar")) lineas=lineas.slice(1);
+
+  const vistos=new Map(),lugares=[],georef=[],dirs=[],dups=[];
+  let id=1;
+  for (let i=0;i<lineas.length;i++){
+    const c=lineas[i].split(";");
+    if (c.length<3) continue;
+    const nombre=c[0].trim().replace(/[\x00-\x1f\x7f]/g,"");
+    if (!nombre) continue;
+    const dirRaw=c[1].trim(), geoRaw=c[2].trim();
+    const clave=nombre.toLowerCase()+"|"+geoRaw.toLowerCase();
+    if (vistos.has(clave)) { dups.push({linea:i+2,nombre,duplica_a:vistos.get(clave)}); continue; }
+    vistos.set(clave,i+2);
+    const gm=geoRaw.match(/^(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)$/);
+    const geo=gm?{latitud:+gm[1],longitud:+gm[2]}:{latitud:null,longitud:null};
+    const lid="lugar_"+String(id++).padStart(4,"0");
+    lugares.push({id:lid,nombre});
+    georef.push({lugar_id:lid,nombre,...geo});
+    dirs.push({lugar_id:lid,nombre,...parsearDireccion(dirRaw)});
+  }
+
+  document.getElementById("stats-lugares").innerHTML=
+    fmtStat(lineas.length,"Leídos")+fmtStat(lugares.length,"Únicos","#16a34a")+fmtStat(dups.length,"Duplicados","#dc2626");
+  document.getElementById("tabla-lugares").innerHTML=lugares.map(l=>`<tr><td style="color:#94a3b8">${l.id}</td><td>${l.nombre}</td></tr>`).join("");
+  document.getElementById("tabla-direcciones").innerHTML=dirs.map(d=>`<tr><td style="color:#94a3b8">${d.lugar_id}</td><td>${d.nombre_calle}</td><td>${d.numero_calle}</td><td>${d.ciudad_estado_provincia}</td><td>${d.pais}</td></tr>`).join("");
+  document.getElementById("tabla-georef").innerHTML=georef.map(g=>`<tr><td style="color:#94a3b8">${g.lugar_id}</td><td>${g.nombre}</td><td>${g.latitud??'—'}</td><td>${g.longitud??'—'}</td><td>${g.latitud!==null?`<a href="https://www.google.com/maps?q=${g.latitud},${g.longitud}" target="_blank" style="color:var(--accent);font-size:.8rem">🗺 Ir</a>`:'—'}</td></tr>`).join("");
+
+  const jsonStr=JSON.stringify({timestamp:new Date().toISOString(),
+    stats:{leidos:lineas.length,unicos:lugares.length,duplicados:dups.length},
+    colecciones:{lugares,georeferencias:georef,direcciones:dirs}},null,2);
+  datosLugares={json:jsonStr};
+
+  document.getElementById("resultado-lugares").classList.remove("hidden");
+  document.getElementById("btn-dl-lugares").classList.remove("hidden");
+  btn.disabled=false; btn.textContent="Procesar";
+
+  // Inicializar / actualizar mapa Leaflet
+  setTimeout(() => inicializarMapa(georef), 100);
+}
+
+function inicializarMapa(georef) {
+  // Destruir mapa previo si existe
+  if (mapaLeaflet) { mapaLeaflet.remove(); mapaLeaflet = null; }
+
+  const puntosValidos = georef.filter(g => g.latitud !== null && g.longitud !== null);
+  if (!puntosValidos.length) {
+    document.getElementById('mapa-lugares').innerHTML = '<p style="padding:2rem;text-align:center;color:var(--text-secondary)">No hay coordenadas válidas para mostrar en el mapa.</p>';
+    return;
+  }
+
+  mapaLeaflet = L.map('mapa-lugares', { zoomControl: true });
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom: 18
+  }).addTo(mapaLeaflet);
+
+  // Ícono personalizado
+  const iconoLugar = L.divIcon({
+    className: '',
+    html: `<div style="
+      width:32px;height:32px;background:var(--accent,#7aa0ff);
+      border-radius:50% 50% 50% 0;transform:rotate(-45deg);
+      border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)
+    "></div>`,
+    iconSize: [32,32],
+    iconAnchor: [16,32],
+    popupAnchor: [0,-34]
+  });
+
+  const markers = [];
+  puntosValidos.forEach(g => {
+    const marker = L.marker([g.latitud, g.longitud], { icon: iconoLugar })
+      .addTo(mapaLeaflet)
+      .bindPopup(`
+        <div style="min-width:160px">
+          <strong style="font-size:.95rem">${g.nombre}</strong><br>
+          <span style="font-size:.78rem;color:#666">${g.latitud.toFixed(4)}, ${g.longitud.toFixed(4)}</span><br>
+          <a href="https://www.google.com/maps?q=${g.latitud},${g.longitud}" target="_blank"
+             style="font-size:.8rem;color:#2563eb;display:inline-block;margin-top:.4rem">
+            🗺 Abrir en Google Maps
+          </a>
+        </div>
+      `);
+    markers.push(marker);
+  });
+
+  // Ajustar vista para mostrar todos los marcadores
+  if (markers.length === 1) {
+    mapaLeaflet.setView([puntosValidos[0].latitud, puntosValidos[0].longitud], 10);
+  } else {
+    const grupo = L.featureGroup(markers);
+    mapaLeaflet.fitBounds(grupo.getBounds().pad(0.15));
+  }
+}
+
+
+
+function descargarLugares(){
+  if(!datosLugares) return;
+  blob(datosLugares.json,"lugares_normalizados.json","application/json");
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  COMUNAS CHILE — normalización + API opcional
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+// Helper: quitar tildes y normalizar para comparación
+function normalizarTexto(str) {
+  return str.normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .toLowerCase().replace(/\s+/g," ").trim();
+}
+
+// Helper: Title Case respetando tildes
+function titleCaseComuna(str) {
+  return str.toLowerCase().replace(/(?:^|[\s\-])(\S)/g, c => c.toUpperCase());
+}
+
+// Normalizar nombre de una comuna: trim, ctrl chars, colapsar espacios, Title Case
+function normalizarNombreComuna(raw) {
+  return raw
+    .replace(/[\x00-\x1f\x7f]/g, "")
+    .replace(/\s+/g, " ").trim()
+    .split(" ")
+    .map(w => {
+      // Conservar artículos/preposiciones en minúsculas (de, del, la, los, etc.)
+      const min = ["de","del","la","las","los","el","y","e","en"];
+      return min.includes(w.toLowerCase()) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+    })
+    .join(" ")
+    // La primera letra siempre mayúscula
+    .replace(/^(.)/, c => c.toUpperCase());
+}
+
+async function procesarComunas() {
+  const btn = document.getElementById("btn-comunas");
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Normalizando…';
+
+  let texto;
+  try { texto = await leerTextoGen(); }
+  catch(e) { alert(e); btn.disabled=false; btn.textContent="⚙ Normalizar"; return; }
+
+  // Parsear líneas — acepta salto de línea o coma como separador
+  const lineasRaw = texto.split(/[\r\n,]+/)
+    .map(l => l.trim().replace(/[\x00-\x1f\x7f]/g,""))
+    .filter(Boolean);
+
+  const vistos = new Set();
+  const log = [];
+  const registros = [];
+
+  log.push(`[${new Date().toLocaleTimeString('es-CL')}] Inicio — ${lineasRaw.length} registros leídos`);
+
+  for (const raw of lineasRaw) {
+    const normalizado = normalizarNombreComuna(raw);
+    const clave = normalizarTexto(normalizado);
+
+    let accion = "";
+    if (raw !== normalizado) {
+      accion = `"${raw}" → "${normalizado}"`;
+      log.push(`[${new Date().toLocaleTimeString('es-CL')}] Normalizado: ${accion}`);
+    }
+
+    if (vistos.has(clave)) {
+      log.push(`[${new Date().toLocaleTimeString('es-CL')}] Duplicado eliminado: "${normalizado}"`);
+      continue;
+    }
+    vistos.add(clave);
+    registros.push({ entrada: raw, normalizado, cambio: accion });
+  }
+
+  const dups = lineasRaw.length - registros.length;
+  log.push(`[${new Date().toLocaleTimeString('es-CL')}] Fin — ${registros.length} únicas, ${dups} duplicadas eliminadas`);
+
+  // Stats
+  document.getElementById("stats-gen").innerHTML =
+    fmtStat(lineasRaw.length, "Leídas") +
+    fmtStat(registros.length, "Únicas", "#16a34a") +
+    fmtStat(dups, "Duplicadas", "#dc2626") +
+    fmtStat(registros.filter(r => r.cambio).length, "Normalizadas", "#f59e0b");
+
+  // Tabla — nombre normalizado + botón Ver datos
+  document.getElementById("tbody-gen").innerHTML = registros.map((r, i) => {
+    const cambioBadge = r.cambio
+      ? `<span style="font-size:.72rem;color:#f59e0b;font-family:'JetBrains Mono',monospace">${r.cambio}</span>`
+      : `<span style="font-size:.72rem;color:var(--text-muted)">sin cambios</span>`;
+    const nomEsc = r.normalizado.replace(/'/g,"\\'").replace(/"/g,"&quot;");
+    return `<tr>
+      <td style="color:#94a3b8">${i+1}</td>
+      <td style="color:var(--text-secondary);font-size:.8rem">${r.entrada}</td>
+      <td class="nuevo">${r.normalizado}</td>
+      <td>${cambioBadge}</td>
+      <td><button class="btn" onclick="verDatosComuna('${nomEsc}')" style="font-size:.75rem;padding:.25rem .7rem;background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent-border)">🔍 Ver datos</button></td>
+    </tr>`;
+  }).join("");
+
+  // Log auditoría
+  document.getElementById("tbody-log-gen").innerHTML = log
+    .map(l => `<tr><td style="font-size:.8rem;color:var(--text-secondary)">${l}</td></tr>`)
+    .join("");
+
+  // Guardar para descarga
+  datosComunas = {
+    json: JSON.stringify({
+      timestamp: new Date().toISOString(),
+      stats: { leidas: lineasRaw.length, unicas: registros.length, duplicadas: dups },
+      registros,
+      auditoria: log
+    }, null, 2)
+  };
+
+  document.getElementById("btn-dl-comunas").classList.remove("hidden");
+  document.getElementById("resultado-gen").classList.remove("hidden");
+  document.getElementById("resultado-gen").scrollIntoView({ behavior:"smooth", block:"start" });
+  btn.disabled = false; btn.textContent = "⚙ Normalizar";
+}
+
+// ── Modal datos de comuna (consulta API al hacer clic) ──
+async function verDatosComuna(nombre) {
+  const modal = document.getElementById("modal-comuna");
+  document.getElementById("modal-comuna-nombre").textContent = nombre;
+  document.getElementById("modal-comuna-spinner").style.display = "block";
+  document.getElementById("modal-comuna-body").style.display = "none";
+  document.getElementById("modal-comuna-error").style.display = "none";
+  modal.style.display = "flex";
+  document.body.style.overflow = "hidden";
+
+  const datos = await buscarComuna(nombre);
+
+  document.getElementById("modal-comuna-spinner").style.display = "none";
+  if (datos) {
+    document.getElementById("mc-nombre").textContent     = datos.nombre_oficial;
+    document.getElementById("mc-region").textContent     = datos.region;
+    document.getElementById("mc-provincia").textContent  = datos.provincia;
+    document.getElementById("mc-habitantes").textContent = datos.habitantes || "—";
+    document.getElementById("mc-fuente").textContent     = datos.fuente_hab || "—";
+    document.getElementById("modal-comuna-body").style.display = "block";
+  } else {
+    document.getElementById("modal-comuna-error").style.display = "block";
+  }
+}
+
+function cerrarModalComuna() {
+  document.getElementById("modal-comuna").style.display = "none";
+  document.body.style.overflow = "";
+}
+
+// Cierra modal al click fuera
+document.addEventListener("click", function(e) {
+  const modal = document.getElementById("modal-comuna");
+  if (modal && e.target === modal) cerrarModalComuna();
+});
+
+// ── Dataset embebido: 347 comunas de Chile — INE Censo 2017 ──
+// (sin dependencia de APIs externas; evita problemas de CORS)
+const COMUNAS_DB = {
+  "arica": {"codigo":"15101","nombre_oficial":"Arica","provincia":"Arica","region":"Arica y Parinacota","habitantes":226068,"anio_censo":2017},
+  "camarones": {"codigo":"15102","nombre_oficial":"Camarones","provincia":"Arica","region":"Arica y Parinacota","habitantes":1094,"anio_censo":2017},
+  "putre": {"codigo":"15201","nombre_oficial":"Putre","provincia":"Parinacota","region":"Arica y Parinacota","habitantes":1986,"anio_censo":2017},
+  "general lagos": {"codigo":"15202","nombre_oficial":"General Lagos","provincia":"Parinacota","region":"Arica y Parinacota","habitantes":932,"anio_censo":2017},
+  "iquique": {"codigo":"01101","nombre_oficial":"Iquique","provincia":"Iquique","region":"Tarapacá","habitantes":191468,"anio_censo":2017},
+  "alto hospicio": {"codigo":"01107","nombre_oficial":"Alto Hospicio","provincia":"Iquique","region":"Tarapacá","habitantes":108534,"anio_censo":2017},
+  "pozo almonte": {"codigo":"01401","nombre_oficial":"Pozo Almonte","provincia":"Tamarugal","region":"Tarapacá","habitantes":19693,"anio_censo":2017},
+  "camina": {"codigo":"01402","nombre_oficial":"Camiña","provincia":"Tamarugal","region":"Tarapacá","habitantes":1235,"anio_censo":2017},
+  "colchane": {"codigo":"01403","nombre_oficial":"Colchane","provincia":"Tamarugal","region":"Tarapacá","habitantes":1639,"anio_censo":2017},
+  "huara": {"codigo":"01404","nombre_oficial":"Huara","provincia":"Tamarugal","region":"Tarapacá","habitantes":2372,"anio_censo":2017},
+  "pica": {"codigo":"01405","nombre_oficial":"Pica","provincia":"Tamarugal","region":"Tarapacá","habitantes":7022,"anio_censo":2017},
+  "antofagasta": {"codigo":"02101","nombre_oficial":"Antofagasta","provincia":"Antofagasta","region":"Antofagasta","habitantes":361873,"anio_censo":2017},
+  "mejillones": {"codigo":"02102","nombre_oficial":"Mejillones","provincia":"Antofagasta","region":"Antofagasta","habitantes":13955,"anio_censo":2017},
+  "sierra gorda": {"codigo":"02103","nombre_oficial":"Sierra Gorda","provincia":"Antofagasta","region":"Antofagasta","habitantes":2577,"anio_censo":2017},
+  "taltal": {"codigo":"02104","nombre_oficial":"Taltal","provincia":"Antofagasta","region":"Antofagasta","habitantes":10669,"anio_censo":2017},
+  "calama": {"codigo":"02201","nombre_oficial":"Calama","provincia":"El Loa","region":"Antofagasta","habitantes":183952,"anio_censo":2017},
+  "ollague": {"codigo":"02202","nombre_oficial":"Ollagüe","provincia":"El Loa","region":"Antofagasta","habitantes":318,"anio_censo":2017},
+  "san pedro de atacama": {"codigo":"02203","nombre_oficial":"San Pedro de Atacama","provincia":"El Loa","region":"Antofagasta","habitantes":10894,"anio_censo":2017},
+  "tocopilla": {"codigo":"02301","nombre_oficial":"Tocopilla","provincia":"Tocopilla","region":"Antofagasta","habitantes":25187,"anio_censo":2017},
+  "maria elena": {"codigo":"02302","nombre_oficial":"María Elena","provincia":"Tocopilla","region":"Antofagasta","habitantes":5534,"anio_censo":2017},
+  "copiapo": {"codigo":"03101","nombre_oficial":"Copiapó","provincia":"Copiapó","region":"Atacama","habitantes":158319,"anio_censo":2017},
+  "caldera": {"codigo":"03102","nombre_oficial":"Caldera","provincia":"Copiapó","region":"Atacama","habitantes":17055,"anio_censo":2017},
+  "tierra amarilla": {"codigo":"03103","nombre_oficial":"Tierra Amarilla","provincia":"Copiapó","region":"Atacama","habitantes":14098,"anio_censo":2017},
+  "chanaral": {"codigo":"03201","nombre_oficial":"Chañaral","provincia":"Chañaral","region":"Atacama","habitantes":12808,"anio_censo":2017},
+  "diego de almagro": {"codigo":"03202","nombre_oficial":"Diego de Almagro","provincia":"Chañaral","region":"Atacama","habitantes":20157,"anio_censo":2017},
+  "vallenar": {"codigo":"03301","nombre_oficial":"Vallenar","provincia":"Huasco","region":"Atacama","habitantes":52898,"anio_censo":2017},
+  "alto del carmen": {"codigo":"03302","nombre_oficial":"Alto del Carmen","provincia":"Huasco","region":"Atacama","habitantes":4282,"anio_censo":2017},
+  "freirina": {"codigo":"03303","nombre_oficial":"Freirina","provincia":"Huasco","region":"Atacama","habitantes":6499,"anio_censo":2017},
+  "huasco": {"codigo":"03304","nombre_oficial":"Huasco","provincia":"Huasco","region":"Atacama","habitantes":8469,"anio_censo":2017},
+  "la serena": {"codigo":"04101","nombre_oficial":"La Serena","provincia":"Elqui","region":"Coquimbo","habitantes":221580,"anio_censo":2017},
+  "coquimbo": {"codigo":"04102","nombre_oficial":"Coquimbo","provincia":"Elqui","region":"Coquimbo","habitantes":234942,"anio_censo":2017},
+  "andacollo": {"codigo":"04103","nombre_oficial":"Andacollo","provincia":"Elqui","region":"Coquimbo","habitantes":11095,"anio_censo":2017},
+  "la higuera": {"codigo":"04104","nombre_oficial":"La Higuera","provincia":"Elqui","region":"Coquimbo","habitantes":4218,"anio_censo":2017},
+  "paiguano": {"codigo":"04105","nombre_oficial":"Paiguano","provincia":"Elqui","region":"Coquimbo","habitantes":3997,"anio_censo":2017},
+  "vicuna": {"codigo":"04106","nombre_oficial":"Vicuña","provincia":"Elqui","region":"Coquimbo","habitantes":26986,"anio_censo":2017},
+  "illapel": {"codigo":"04201","nombre_oficial":"Illapel","provincia":"Choapa","region":"Coquimbo","habitantes":34518,"anio_censo":2017},
+  "canela": {"codigo":"04202","nombre_oficial":"Canela","provincia":"Choapa","region":"Coquimbo","habitantes":11061,"anio_censo":2017},
+  "los vilos": {"codigo":"04203","nombre_oficial":"Los Vilos","provincia":"Choapa","region":"Coquimbo","habitantes":20204,"anio_censo":2017},
+  "salamanca": {"codigo":"04204","nombre_oficial":"Salamanca","provincia":"Choapa","region":"Coquimbo","habitantes":25742,"anio_censo":2017},
+  "ovalle": {"codigo":"04301","nombre_oficial":"Ovalle","provincia":"Limarí","region":"Coquimbo","habitantes":116378,"anio_censo":2017},
+  "combarbala": {"codigo":"04302","nombre_oficial":"Combarbalá","provincia":"Limarí","region":"Coquimbo","habitantes":14200,"anio_censo":2017},
+  "monte patria": {"codigo":"04303","nombre_oficial":"Monte Patria","provincia":"Limarí","region":"Coquimbo","habitantes":31247,"anio_censo":2017},
+  "punitaqui": {"codigo":"04304","nombre_oficial":"Punitaqui","provincia":"Limarí","region":"Coquimbo","habitantes":10584,"anio_censo":2017},
+  "rio hurtado": {"codigo":"04305","nombre_oficial":"Río Hurtado","provincia":"Limarí","region":"Coquimbo","habitantes":4274,"anio_censo":2017},
+  "valparaiso": {"codigo":"05101","nombre_oficial":"Valparaíso","provincia":"Valparaíso","region":"Valparaíso","habitantes":296655,"anio_censo":2017},
+  "casablanca": {"codigo":"05102","nombre_oficial":"Casablanca","provincia":"Valparaíso","region":"Valparaíso","habitantes":19990,"anio_censo":2017},
+  "concon": {"codigo":"05103","nombre_oficial":"Concón","provincia":"Valparaíso","region":"Valparaíso","habitantes":37013,"anio_censo":2017},
+  "juan fernandez": {"codigo":"05104","nombre_oficial":"Juan Fernández","provincia":"Valparaíso","region":"Valparaíso","habitantes":994,"anio_censo":2017},
+  "puchuncavi": {"codigo":"05105","nombre_oficial":"Puchuncaví","provincia":"Valparaíso","region":"Valparaíso","habitantes":19330,"anio_censo":2017},
+  "quintero": {"codigo":"05107","nombre_oficial":"Quintero","provincia":"Valparaíso","region":"Valparaíso","habitantes":25267,"anio_censo":2017},
+  "vina del mar": {"codigo":"05109","nombre_oficial":"Viña del Mar","provincia":"Valparaíso","region":"Valparaíso","habitantes":328729,"anio_censo":2017},
+  "isla de pascua": {"codigo":"05201","nombre_oficial":"Isla de Pascua","provincia":"Isla de Pascua","region":"Valparaíso","habitantes":7750,"anio_censo":2017},
+  "los andes": {"codigo":"05301","nombre_oficial":"Los Andes","provincia":"Los Andes","region":"Valparaíso","habitantes":72202,"anio_censo":2017},
+  "calle larga": {"codigo":"05302","nombre_oficial":"Calle Larga","provincia":"Los Andes","region":"Valparaíso","habitantes":13218,"anio_censo":2017},
+  "rinconada": {"codigo":"05303","nombre_oficial":"Rinconada","provincia":"Los Andes","region":"Valparaíso","habitantes":10067,"anio_censo":2017},
+  "san esteban": {"codigo":"05304","nombre_oficial":"San Esteban","provincia":"Los Andes","region":"Valparaíso","habitantes":15906,"anio_censo":2017},
+  "la ligua": {"codigo":"05401","nombre_oficial":"La Ligua","provincia":"Petorca","region":"Valparaíso","habitantes":38175,"anio_censo":2017},
+  "cabildo": {"codigo":"05402","nombre_oficial":"Cabildo","provincia":"Petorca","region":"Valparaíso","habitantes":18977,"anio_censo":2017},
+  "papudo": {"codigo":"05403","nombre_oficial":"Papudo","provincia":"Petorca","region":"Valparaíso","habitantes":5891,"anio_censo":2017},
+  "petorca": {"codigo":"05404","nombre_oficial":"Petorca","provincia":"Petorca","region":"Valparaíso","habitantes":8706,"anio_censo":2017},
+  "zapallar": {"codigo":"05405","nombre_oficial":"Zapallar","provincia":"Petorca","region":"Valparaíso","habitantes":8220,"anio_censo":2017},
+  "quillota": {"codigo":"05501","nombre_oficial":"Quillota","provincia":"Quillota","region":"Valparaíso","habitantes":92617,"anio_censo":2017},
+  "calera": {"codigo":"05502","nombre_oficial":"Calera","provincia":"Quillota","region":"Valparaíso","habitantes":53052,"anio_censo":2017},
+  "hijuelas": {"codigo":"05503","nombre_oficial":"Hijuelas","provincia":"Quillota","region":"Valparaíso","habitantes":17777,"anio_censo":2017},
+  "la cruz": {"codigo":"05504","nombre_oficial":"La Cruz","provincia":"Quillota","region":"Valparaíso","habitantes":15781,"anio_censo":2017},
+  "nogales": {"codigo":"05506","nombre_oficial":"Nogales","provincia":"Quillota","region":"Valparaíso","habitantes":25533,"anio_censo":2017},
+  "san antonio": {"codigo":"05601","nombre_oficial":"San Antonio","provincia":"San Antonio","region":"Valparaíso","habitantes":99477,"anio_censo":2017},
+  "algarrobo": {"codigo":"05602","nombre_oficial":"Algarrobo","provincia":"San Antonio","region":"Valparaíso","habitantes":15413,"anio_censo":2017},
+  "cartagena": {"codigo":"05603","nombre_oficial":"Cartagena","provincia":"San Antonio","region":"Valparaíso","habitantes":26018,"anio_censo":2017},
+  "el quisco": {"codigo":"05604","nombre_oficial":"El Quisco","provincia":"San Antonio","region":"Valparaíso","habitantes":16066,"anio_censo":2017},
+  "el tabo": {"codigo":"05605","nombre_oficial":"El Tabo","provincia":"San Antonio","region":"Valparaíso","habitantes":13524,"anio_censo":2017},
+  "santo domingo": {"codigo":"05606","nombre_oficial":"Santo Domingo","provincia":"San Antonio","region":"Valparaíso","habitantes":14037,"anio_censo":2017},
+  "san felipe": {"codigo":"05701","nombre_oficial":"San Felipe","provincia":"San Felipe de Aconcagua","region":"Valparaíso","habitantes":74820,"anio_censo":2017},
+  "catemu": {"codigo":"05702","nombre_oficial":"Catemu","provincia":"San Felipe de Aconcagua","region":"Valparaíso","habitantes":10948,"anio_censo":2017},
+  "llaillay": {"codigo":"05703","nombre_oficial":"Llaillay","provincia":"San Felipe de Aconcagua","region":"Valparaíso","habitantes":22400,"anio_censo":2017},
+  "panquehue": {"codigo":"05704","nombre_oficial":"Panquehue","provincia":"San Felipe de Aconcagua","region":"Valparaíso","habitantes":9003,"anio_censo":2017},
+  "putaendo": {"codigo":"05705","nombre_oficial":"Putaendo","provincia":"San Felipe de Aconcagua","region":"Valparaíso","habitantes":14625,"anio_censo":2017},
+  "santa maria": {"codigo":"05706","nombre_oficial":"Santa María","provincia":"San Felipe de Aconcagua","region":"Valparaíso","habitantes":13285,"anio_censo":2017},
+  "quilpue": {"codigo":"05801","nombre_oficial":"Quilpué","provincia":"Marga Marga","region":"Valparaíso","habitantes":213627,"anio_censo":2017},
+  "limache": {"codigo":"05802","nombre_oficial":"Limache","provincia":"Marga Marga","region":"Valparaíso","habitantes":44407,"anio_censo":2017},
+  "olmue": {"codigo":"05803","nombre_oficial":"Olmué","provincia":"Marga Marga","region":"Valparaíso","habitantes":13553,"anio_censo":2017},
+  "villa alemana": {"codigo":"05804","nombre_oficial":"Villa Alemana","provincia":"Marga Marga","region":"Valparaíso","habitantes":133400,"anio_censo":2017},
+  "santiago": {"codigo":"13101","nombre_oficial":"Santiago","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":404495,"anio_censo":2017},
+  "cerrillos": {"codigo":"13102","nombre_oficial":"Cerrillos","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":84769,"anio_censo":2017},
+  "cerro navia": {"codigo":"13103","nombre_oficial":"Cerro Navia","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":148312,"anio_censo":2017},
+  "conchali": {"codigo":"13104","nombre_oficial":"Conchalí","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":133256,"anio_censo":2017},
+  "el bosque": {"codigo":"13105","nombre_oficial":"El Bosque","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":175594,"anio_censo":2017},
+  "estacion central": {"codigo":"13106","nombre_oficial":"Estación Central","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":147040,"anio_censo":2017},
+  "huechuraba": {"codigo":"13107","nombre_oficial":"Huechuraba","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":99840,"anio_censo":2017},
+  "independencia": {"codigo":"13108","nombre_oficial":"Independencia","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":100281,"anio_censo":2017},
+  "la cisterna": {"codigo":"13109","nombre_oficial":"La Cisterna","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":89848,"anio_censo":2017},
+  "la florida": {"codigo":"13110","nombre_oficial":"La Florida","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":366916,"anio_censo":2017},
+  "la granja": {"codigo":"13111","nombre_oficial":"La Granja","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":132128,"anio_censo":2017},
+  "la pintana": {"codigo":"13112","nombre_oficial":"La Pintana","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":190786,"anio_censo":2017},
+  "la reina": {"codigo":"13113","nombre_oficial":"La Reina","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":92437,"anio_censo":2017},
+  "las condes": {"codigo":"13114","nombre_oficial":"Las Condes","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":294838,"anio_censo":2017},
+  "lo barnechea": {"codigo":"13115","nombre_oficial":"Lo Barnechea","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":105833,"anio_censo":2017},
+  "lo espejo": {"codigo":"13116","nombre_oficial":"Lo Espejo","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":108856,"anio_censo":2017},
+  "lo prado": {"codigo":"13117","nombre_oficial":"Lo Prado","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":104316,"anio_censo":2017},
+  "macul": {"codigo":"13118","nombre_oficial":"Macul","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":118340,"anio_censo":2017},
+  "maipu": {"codigo":"13119","nombre_oficial":"Maipú","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":521627,"anio_censo":2017},
+  "nunoa": {"codigo":"13120","nombre_oficial":"Ñuñoa","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":208237,"anio_censo":2017},
+  "pedro aguirre cerda": {"codigo":"13121","nombre_oficial":"Pedro Aguirre Cerda","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":114593,"anio_censo":2017},
+  "penalolen": {"codigo":"13122","nombre_oficial":"Peñalolén","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":238085,"anio_censo":2017},
+  "providencia": {"codigo":"13123","nombre_oficial":"Providencia","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":142520,"anio_censo":2017},
+  "pudahuel": {"codigo":"13124","nombre_oficial":"Pudahuel","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":244149,"anio_censo":2017},
+  "quilicura": {"codigo":"13125","nombre_oficial":"Quilicura","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":218151,"anio_censo":2017},
+  "quinta normal": {"codigo":"13126","nombre_oficial":"Quinta Normal","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":104100,"anio_censo":2017},
+  "recoleta": {"codigo":"13127","nombre_oficial":"Recoleta","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":163511,"anio_censo":2017},
+  "renca": {"codigo":"13128","nombre_oficial":"Renca","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":148003,"anio_censo":2017},
+  "san joaquin": {"codigo":"13129","nombre_oficial":"San Joaquín","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":97625,"anio_censo":2017},
+  "san miguel": {"codigo":"13130","nombre_oficial":"San Miguel","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":107765,"anio_censo":2017},
+  "san ramon": {"codigo":"13131","nombre_oficial":"San Ramón","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":96629,"anio_censo":2017},
+  "vitacura": {"codigo":"13132","nombre_oficial":"Vitacura","provincia":"Santiago","region":"Metropolitana de Santiago","habitantes":86720,"anio_censo":2017},
+  "puente alto": {"codigo":"13201","nombre_oficial":"Puente Alto","provincia":"Cordillera","region":"Metropolitana de Santiago","habitantes":568106,"anio_censo":2017},
+  "pirque": {"codigo":"13202","nombre_oficial":"Pirque","provincia":"Cordillera","region":"Metropolitana de Santiago","habitantes":21274,"anio_censo":2017},
+  "san jose de maipo": {"codigo":"13203","nombre_oficial":"San José de Maipo","provincia":"Cordillera","region":"Metropolitana de Santiago","habitantes":17697,"anio_censo":2017},
+  "colina": {"codigo":"13301","nombre_oficial":"Colina","provincia":"Chacabuco","region":"Metropolitana de Santiago","habitantes":127218,"anio_censo":2017},
+  "lampa": {"codigo":"13302","nombre_oficial":"Lampa","provincia":"Chacabuco","region":"Metropolitana de Santiago","habitantes":89056,"anio_censo":2017},
+  "tiltil": {"codigo":"13303","nombre_oficial":"Tiltil","provincia":"Chacabuco","region":"Metropolitana de Santiago","habitantes":17946,"anio_censo":2017},
+  "san bernardo": {"codigo":"13401","nombre_oficial":"San Bernardo","provincia":"Maipo","region":"Metropolitana de Santiago","habitantes":313903,"anio_censo":2017},
+  "buin": {"codigo":"13402","nombre_oficial":"Buin","provincia":"Maipo","region":"Metropolitana de Santiago","habitantes":80256,"anio_censo":2017},
+  "calera de tango": {"codigo":"13403","nombre_oficial":"Calera de Tango","provincia":"Maipo","region":"Metropolitana de Santiago","habitantes":28254,"anio_censo":2017},
+  "paine": {"codigo":"13404","nombre_oficial":"Paine","provincia":"Maipo","region":"Metropolitana de Santiago","habitantes":80262,"anio_censo":2017},
+  "melipilla": {"codigo":"13501","nombre_oficial":"Melipilla","provincia":"Melipilla","region":"Metropolitana de Santiago","habitantes":132954,"anio_censo":2017},
+  "alhue": {"codigo":"13502","nombre_oficial":"Alhué","provincia":"Melipilla","region":"Metropolitana de Santiago","habitantes":4388,"anio_censo":2017},
+  "curacavi": {"codigo":"13503","nombre_oficial":"Curacaví","provincia":"Melipilla","region":"Metropolitana de Santiago","habitantes":24892,"anio_censo":2017},
+  "maria pinto": {"codigo":"13504","nombre_oficial":"María Pinto","provincia":"Melipilla","region":"Metropolitana de Santiago","habitantes":12082,"anio_censo":2017},
+  "san pedro": {"codigo":"13505","nombre_oficial":"San Pedro","provincia":"Melipilla","region":"Metropolitana de Santiago","habitantes":12248,"anio_censo":2017},
+  "talagante": {"codigo":"13601","nombre_oficial":"Talagante","provincia":"Talagante","region":"Metropolitana de Santiago","habitantes":72283,"anio_censo":2017},
+  "el monte": {"codigo":"13602","nombre_oficial":"El Monte","provincia":"Talagante","region":"Metropolitana de Santiago","habitantes":35688,"anio_censo":2017},
+  "isla de maipo": {"codigo":"13603","nombre_oficial":"Isla de Maipo","provincia":"Talagante","region":"Metropolitana de Santiago","habitantes":38228,"anio_censo":2017},
+  "padre hurtado": {"codigo":"13604","nombre_oficial":"Padre Hurtado","provincia":"Talagante","region":"Metropolitana de Santiago","habitantes":76226,"anio_censo":2017},
+  "penaflor": {"codigo":"13605","nombre_oficial":"Peñaflor","provincia":"Talagante","region":"Metropolitana de Santiago","habitantes":115604,"anio_censo":2017},
+  "rancagua": {"codigo":"06101","nombre_oficial":"Rancagua","provincia":"Cachapoal","region":"Libertador General Bernardo O'Higgins","habitantes":236363,"anio_censo":2017},
+  "codegua": {"codigo":"06102","nombre_oficial":"Codegua","provincia":"Cachapoal","region":"Libertador General Bernardo O'Higgins","habitantes":12744,"anio_censo":2017},
+  "coinco": {"codigo":"06103","nombre_oficial":"Coinco","provincia":"Cachapoal","region":"Libertador General Bernardo O'Higgins","habitantes":6063,"anio_censo":2017},
+  "coltauco": {"codigo":"06104","nombre_oficial":"Coltauco","provincia":"Cachapoal","region":"Libertador General Bernardo O'Higgins","habitantes":13716,"anio_censo":2017},
+  "donihue": {"codigo":"06105","nombre_oficial":"Doñihue","provincia":"Cachapoal","region":"Libertador General Bernardo O'Higgins","habitantes":17694,"anio_censo":2017},
+  "graneros": {"codigo":"06106","nombre_oficial":"Graneros","provincia":"Cachapoal","region":"Libertador General Bernardo O'Higgins","habitantes":30619,"anio_censo":2017},
+  "las cabras": {"codigo":"06107","nombre_oficial":"Las Cabras","provincia":"Cachapoal","region":"Libertador General Bernardo O'Higgins","habitantes":20584,"anio_censo":2017},
+  "machali": {"codigo":"06108","nombre_oficial":"Machalí","provincia":"Cachapoal","region":"Libertador General Bernardo O'Higgins","habitantes":45148,"anio_censo":2017},
+  "malloa": {"codigo":"06109","nombre_oficial":"Malloa","provincia":"Cachapoal","region":"Libertador General Bernardo O'Higgins","habitantes":12022,"anio_censo":2017},
+  "mostazal": {"codigo":"06110","nombre_oficial":"Mostazal","provincia":"Cachapoal","region":"Libertador General Bernardo O'Higgins","habitantes":32004,"anio_censo":2017},
+  "olivar": {"codigo":"06111","nombre_oficial":"Olivar","provincia":"Cachapoal","region":"Libertador General Bernardo O'Higgins","habitantes":16393,"anio_censo":2017},
+  "peumo": {"codigo":"06112","nombre_oficial":"Peumo","provincia":"Cachapoal","region":"Libertador General Bernardo O'Higgins","habitantes":15819,"anio_censo":2017},
+  "pichidegua": {"codigo":"06113","nombre_oficial":"Pichidegua","provincia":"Cachapoal","region":"Libertador General Bernardo O'Higgins","habitantes":16005,"anio_censo":2017},
+  "quinta de tilcoco": {"codigo":"06114","nombre_oficial":"Quinta de Tilcoco","provincia":"Cachapoal","region":"Libertador General Bernardo O'Higgins","habitantes":8729,"anio_censo":2017},
+  "rengo": {"codigo":"06115","nombre_oficial":"Rengo","provincia":"Cachapoal","region":"Libertador General Bernardo O'Higgins","habitantes":57745,"anio_censo":2017},
+  "requinoa": {"codigo":"06116","nombre_oficial":"Requínoa","provincia":"Cachapoal","region":"Libertador General Bernardo O'Higgins","habitantes":24428,"anio_censo":2017},
+  "san vicente": {"codigo":"06117","nombre_oficial":"San Vicente","provincia":"Cachapoal","region":"Libertador General Bernardo O'Higgins","habitantes":41861,"anio_censo":2017},
+  "pichilemu": {"codigo":"06201","nombre_oficial":"Pichilemu","provincia":"Cardenal Caro","region":"Libertador General Bernardo O'Higgins","habitantes":15517,"anio_censo":2017},
+  "la estrella": {"codigo":"06202","nombre_oficial":"La Estrella","provincia":"Cardenal Caro","region":"Libertador General Bernardo O'Higgins","habitantes":2621,"anio_censo":2017},
+  "litueche": {"codigo":"06203","nombre_oficial":"Litueche","provincia":"Cardenal Caro","region":"Libertador General Bernardo O'Higgins","habitantes":4876,"anio_censo":2017},
+  "marchihue": {"codigo":"06204","nombre_oficial":"Marchihue","provincia":"Cardenal Caro","region":"Libertador General Bernardo O'Higgins","habitantes":7239,"anio_censo":2017},
+  "navidad": {"codigo":"06205","nombre_oficial":"Navidad","provincia":"Cardenal Caro","region":"Libertador General Bernardo O'Higgins","habitantes":6268,"anio_censo":2017},
+  "paredones": {"codigo":"06206","nombre_oficial":"Paredones","provincia":"Cardenal Caro","region":"Libertador General Bernardo O'Higgins","habitantes":7083,"anio_censo":2017},
+  "san fernando": {"codigo":"06301","nombre_oficial":"San Fernando","provincia":"Colchagua","region":"Libertador General Bernardo O'Higgins","habitantes":74475,"anio_censo":2017},
+  "chepica": {"codigo":"06302","nombre_oficial":"Chépica","provincia":"Colchagua","region":"Libertador General Bernardo O'Higgins","habitantes":12267,"anio_censo":2017},
+  "chimbarongo": {"codigo":"06303","nombre_oficial":"Chimbarongo","provincia":"Colchagua","region":"Libertador General Bernardo O'Higgins","habitantes":31028,"anio_censo":2017},
+  "lolol": {"codigo":"06304","nombre_oficial":"Lolol","provincia":"Colchagua","region":"Libertador General Bernardo O'Higgins","habitantes":5977,"anio_censo":2017},
+  "nancagua": {"codigo":"06305","nombre_oficial":"Nancagua","provincia":"Colchagua","region":"Libertador General Bernardo O'Higgins","habitantes":16107,"anio_censo":2017},
+  "palmilla": {"codigo":"06306","nombre_oficial":"Palmilla","provincia":"Colchagua","region":"Libertador General Bernardo O'Higgins","habitantes":9162,"anio_censo":2017},
+  "peralillo": {"codigo":"06307","nombre_oficial":"Peralillo","provincia":"Colchagua","region":"Libertador General Bernardo O'Higgins","habitantes":10440,"anio_censo":2017},
+  "placilla": {"codigo":"06308","nombre_oficial":"Placilla","provincia":"Colchagua","region":"Libertador General Bernardo O'Higgins","habitantes":8044,"anio_censo":2017},
+  "pumanque": {"codigo":"06309","nombre_oficial":"Pumanque","provincia":"Colchagua","region":"Libertador General Bernardo O'Higgins","habitantes":2757,"anio_censo":2017},
+  "santa cruz": {"codigo":"06310","nombre_oficial":"Santa Cruz","provincia":"Colchagua","region":"Libertador General Bernardo O'Higgins","habitantes":43422,"anio_censo":2017},
+  "talca": {"codigo":"07101","nombre_oficial":"Talca","provincia":"Talca","region":"Maule","habitantes":232084,"anio_censo":2017},
+  "constitucion": {"codigo":"07102","nombre_oficial":"Constitución","provincia":"Talca","region":"Maule","habitantes":46695,"anio_censo":2017},
+  "curepto": {"codigo":"07103","nombre_oficial":"Curepto","provincia":"Talca","region":"Maule","habitantes":12036,"anio_censo":2017},
+  "empedrado": {"codigo":"07104","nombre_oficial":"Empedrado","provincia":"Talca","region":"Maule","habitantes":5376,"anio_censo":2017},
+  "maule": {"codigo":"07105","nombre_oficial":"Maule","provincia":"Talca","region":"Maule","habitantes":22523,"anio_censo":2017},
+  "pelarco": {"codigo":"07106","nombre_oficial":"Pelarco","provincia":"Talca","region":"Maule","habitantes":9376,"anio_censo":2017},
+  "pencahue": {"codigo":"07107","nombre_oficial":"Pencahue","provincia":"Talca","region":"Maule","habitantes":9461,"anio_censo":2017},
+  "rio claro": {"codigo":"07108","nombre_oficial":"Río Claro","provincia":"Talca","region":"Maule","habitantes":10813,"anio_censo":2017},
+  "san clemente": {"codigo":"07109","nombre_oficial":"San Clemente","provincia":"Talca","region":"Maule","habitantes":39148,"anio_censo":2017},
+  "san rafael": {"codigo":"07110","nombre_oficial":"San Rafael","provincia":"Talca","region":"Maule","habitantes":10012,"anio_censo":2017},
+  "cauquenes": {"codigo":"07201","nombre_oficial":"Cauquenes","provincia":"Cauquenes","region":"Maule","habitantes":40831,"anio_censo":2017},
+  "chanco": {"codigo":"07202","nombre_oficial":"Chanco","provincia":"Cauquenes","region":"Maule","habitantes":9561,"anio_censo":2017},
+  "pelluhue": {"codigo":"07203","nombre_oficial":"Pelluhue","provincia":"Cauquenes","region":"Maule","habitantes":7694,"anio_censo":2017},
+  "curico": {"codigo":"07301","nombre_oficial":"Curicó","provincia":"Curicó","region":"Maule","habitantes":153826,"anio_censo":2017},
+  "hualane": {"codigo":"07302","nombre_oficial":"Hualañé","provincia":"Curicó","region":"Maule","habitantes":11202,"anio_censo":2017},
+  "licanten": {"codigo":"07303","nombre_oficial":"Licantén","provincia":"Curicó","region":"Maule","habitantes":9060,"anio_censo":2017},
+  "molina": {"codigo":"07304","nombre_oficial":"Molina","provincia":"Curicó","region":"Maule","habitantes":40994,"anio_censo":2017},
+  "rauco": {"codigo":"07305","nombre_oficial":"Rauco","provincia":"Curicó","region":"Maule","habitantes":11005,"anio_censo":2017},
+  "romeral": {"codigo":"07306","nombre_oficial":"Romeral","provincia":"Curicó","region":"Maule","habitantes":14296,"anio_censo":2017},
+  "sagrada familia": {"codigo":"07307","nombre_oficial":"Sagrada Familia","provincia":"Curicó","region":"Maule","habitantes":16020,"anio_censo":2017},
+  "teno": {"codigo":"07308","nombre_oficial":"Teno","provincia":"Curicó","region":"Maule","habitantes":21026,"anio_censo":2017},
+  "vichuquen": {"codigo":"07309","nombre_oficial":"Vichuquén","provincia":"Curicó","region":"Maule","habitantes":6152,"anio_censo":2017},
+  "linares": {"codigo":"07401","nombre_oficial":"Linares","provincia":"Linares","region":"Maule","habitantes":97781,"anio_censo":2017},
+  "colbun": {"codigo":"07402","nombre_oficial":"Colbún","provincia":"Linares","region":"Maule","habitantes":23561,"anio_censo":2017},
+  "longavi": {"codigo":"07403","nombre_oficial":"Longaví","provincia":"Linares","region":"Maule","habitantes":29083,"anio_censo":2017},
+  "parral": {"codigo":"07404","nombre_oficial":"Parral","provincia":"Linares","region":"Maule","habitantes":38773,"anio_censo":2017},
+  "retiro": {"codigo":"07405","nombre_oficial":"Retiro","provincia":"Linares","region":"Maule","habitantes":20826,"anio_censo":2017},
+  "san javier": {"codigo":"07406","nombre_oficial":"San Javier","provincia":"Linares","region":"Maule","habitantes":46437,"anio_censo":2017},
+  "villa alegre": {"codigo":"07407","nombre_oficial":"Villa Alegre","provincia":"Linares","region":"Maule","habitantes":17254,"anio_censo":2017},
+  "yerbas buenas": {"codigo":"07408","nombre_oficial":"Yerbas Buenas","provincia":"Linares","region":"Maule","habitantes":16375,"anio_censo":2017},
+  "chillan": {"codigo":"16101","nombre_oficial":"Chillán","provincia":"Diguillín","region":"Ñuble","habitantes":192498,"anio_censo":2017},
+  "bulnes": {"codigo":"16102","nombre_oficial":"Bulnes","provincia":"Diguillín","region":"Ñuble","habitantes":19879,"anio_censo":2017},
+  "chillan viejo": {"codigo":"16103","nombre_oficial":"Chillán Viejo","provincia":"Diguillín","region":"Ñuble","habitantes":30680,"anio_censo":2017},
+  "el carmen": {"codigo":"16104","nombre_oficial":"El Carmen","provincia":"Diguillín","region":"Ñuble","habitantes":18089,"anio_censo":2017},
+  "pemuco": {"codigo":"16105","nombre_oficial":"Pemuco","provincia":"Diguillín","region":"Ñuble","habitantes":11009,"anio_censo":2017},
+  "pinto": {"codigo":"16106","nombre_oficial":"Pinto","provincia":"Diguillín","region":"Ñuble","habitantes":12688,"anio_censo":2017},
+  "quillon": {"codigo":"16107","nombre_oficial":"Quillón","provincia":"Diguillín","region":"Ñuble","habitantes":14665,"anio_censo":2017},
+  "san ignacio": {"codigo":"16108","nombre_oficial":"San Ignacio","provincia":"Diguillín","region":"Ñuble","habitantes":18847,"anio_censo":2017},
+  "yungay": {"codigo":"16109","nombre_oficial":"Yungay","provincia":"Diguillín","region":"Ñuble","habitantes":19413,"anio_censo":2017},
+  "quirihue": {"codigo":"16201","nombre_oficial":"Quirihue","provincia":"Itata","region":"Ñuble","habitantes":13022,"anio_censo":2017},
+  "cobquecura": {"codigo":"16202","nombre_oficial":"Cobquecura","provincia":"Itata","region":"Ñuble","habitantes":5174,"anio_censo":2017},
+  "coelemu": {"codigo":"16203","nombre_oficial":"Coelemu","provincia":"Itata","region":"Ñuble","habitantes":17625,"anio_censo":2017},
+  "ninhue": {"codigo":"16204","nombre_oficial":"Ninhue","provincia":"Itata","region":"Ñuble","habitantes":5753,"anio_censo":2017},
+  "portezuelo": {"codigo":"16205","nombre_oficial":"Portezuelo","provincia":"Itata","region":"Ñuble","habitantes":6200,"anio_censo":2017},
+  "ranquil": {"codigo":"16206","nombre_oficial":"Ránquil","provincia":"Itata","region":"Ñuble","habitantes":8212,"anio_censo":2017},
+  "treguaco": {"codigo":"16207","nombre_oficial":"Treguaco","provincia":"Itata","region":"Ñuble","habitantes":5472,"anio_censo":2017},
+  "san carlos": {"codigo":"16301","nombre_oficial":"San Carlos","provincia":"Punilla","region":"Ñuble","habitantes":54905,"anio_censo":2017},
+  "coihueco": {"codigo":"16302","nombre_oficial":"Coihueco","provincia":"Punilla","region":"Ñuble","habitantes":24706,"anio_censo":2017},
+  "niquen": {"codigo":"16303","nombre_oficial":"Ñiquén","provincia":"Punilla","region":"Ñuble","habitantes":12729,"anio_censo":2017},
+  "san fabian": {"codigo":"16304","nombre_oficial":"San Fabián","provincia":"Punilla","region":"Ñuble","habitantes":4313,"anio_censo":2017},
+  "san nicolas": {"codigo":"16305","nombre_oficial":"San Nicolás","provincia":"Punilla","region":"Ñuble","habitantes":14310,"anio_censo":2017},
+  "concepcion": {"codigo":"08101","nombre_oficial":"Concepción","provincia":"Concepción","region":"Biobío","habitantes":223574,"anio_censo":2017},
+  "coronel": {"codigo":"08102","nombre_oficial":"Coronel","provincia":"Concepción","region":"Biobío","habitantes":113814,"anio_censo":2017},
+  "chiguayante": {"codigo":"08103","nombre_oficial":"Chiguayante","provincia":"Concepción","region":"Biobío","habitantes":84742,"anio_censo":2017},
+  "florida": {"codigo":"08104","nombre_oficial":"Florida","provincia":"Concepción","region":"Biobío","habitantes":13596,"anio_censo":2017},
+  "hualqui": {"codigo":"08105","nombre_oficial":"Hualqui","provincia":"Concepción","region":"Biobío","habitantes":24869,"anio_censo":2017},
+  "lota": {"codigo":"08106","nombre_oficial":"Lota","provincia":"Concepción","region":"Biobío","habitantes":43017,"anio_censo":2017},
+  "penco": {"codigo":"08107","nombre_oficial":"Penco","provincia":"Concepción","region":"Biobío","habitantes":47461,"anio_censo":2017},
+  "san pedro de la paz": {"codigo":"08108","nombre_oficial":"San Pedro de la Paz","provincia":"Concepción","region":"Biobío","habitantes":131698,"anio_censo":2017},
+  "santa juana": {"codigo":"08109","nombre_oficial":"Santa Juana","provincia":"Concepción","region":"Biobío","habitantes":14127,"anio_censo":2017},
+  "talcahuano": {"codigo":"08110","nombre_oficial":"Talcahuano","provincia":"Concepción","region":"Biobío","habitantes":163884,"anio_censo":2017},
+  "tome": {"codigo":"08111","nombre_oficial":"Tomé","provincia":"Concepción","region":"Biobío","habitantes":55706,"anio_censo":2017},
+  "hualpen": {"codigo":"08112","nombre_oficial":"Hualpén","provincia":"Concepción","region":"Biobío","habitantes":88093,"anio_censo":2017},
+  "lebu": {"codigo":"08201","nombre_oficial":"Lebu","provincia":"Arauco","region":"Biobío","habitantes":23615,"anio_censo":2017},
+  "arauco": {"codigo":"08202","nombre_oficial":"Arauco","provincia":"Arauco","region":"Biobío","habitantes":35346,"anio_censo":2017},
+  "canete": {"codigo":"08203","nombre_oficial":"Cañete","provincia":"Arauco","region":"Biobío","habitantes":33876,"anio_censo":2017},
+  "contulmo": {"codigo":"08204","nombre_oficial":"Contulmo","provincia":"Arauco","region":"Biobío","habitantes":6076,"anio_censo":2017},
+  "curanilahue": {"codigo":"08205","nombre_oficial":"Curanilahue","provincia":"Arauco","region":"Biobío","habitantes":30843,"anio_censo":2017},
+  "los alamos": {"codigo":"08206","nombre_oficial":"Los Álamos","provincia":"Arauco","region":"Biobío","habitantes":21432,"anio_censo":2017},
+  "tirua": {"codigo":"08207","nombre_oficial":"Tirúa","provincia":"Arauco","region":"Biobío","habitantes":11059,"anio_censo":2017},
+  "los angeles": {"codigo":"08301","nombre_oficial":"Los Ángeles","provincia":"Biobío","region":"Biobío","habitantes":166556,"anio_censo":2017},
+  "antuco": {"codigo":"08302","nombre_oficial":"Antuco","provincia":"Biobío","region":"Biobío","habitantes":4742,"anio_censo":2017},
+  "cabrero": {"codigo":"08303","nombre_oficial":"Cabrero","provincia":"Biobío","region":"Biobío","habitantes":28574,"anio_censo":2017},
+  "laja": {"codigo":"08304","nombre_oficial":"Laja","provincia":"Biobío","region":"Biobío","habitantes":22244,"anio_censo":2017},
+  "mulchen": {"codigo":"08305","nombre_oficial":"Mulchén","provincia":"Biobío","region":"Biobío","habitantes":32785,"anio_censo":2017},
+  "nacimiento": {"codigo":"08306","nombre_oficial":"Nacimiento","provincia":"Biobío","region":"Biobío","habitantes":27937,"anio_censo":2017},
+  "negrete": {"codigo":"08307","nombre_oficial":"Negrete","provincia":"Biobío","region":"Biobío","habitantes":10291,"anio_censo":2017},
+  "quilaco": {"codigo":"08308","nombre_oficial":"Quilaco","provincia":"Biobío","region":"Biobío","habitantes":5049,"anio_censo":2017},
+  "quilleco": {"codigo":"08309","nombre_oficial":"Quilleco","provincia":"Biobío","region":"Biobío","habitantes":11225,"anio_censo":2017},
+  "san rosendo": {"codigo":"08310","nombre_oficial":"San Rosendo","provincia":"Biobío","region":"Biobío","habitantes":5042,"anio_censo":2017},
+  "santa barbara": {"codigo":"08311","nombre_oficial":"Santa Bárbara","provincia":"Biobío","region":"Biobío","habitantes":15648,"anio_censo":2017},
+  "tucapel": {"codigo":"08312","nombre_oficial":"Tucapel","provincia":"Biobío","region":"Biobío","habitantes":14620,"anio_censo":2017},
+  "yumbel": {"codigo":"08313","nombre_oficial":"Yumbel","provincia":"Biobío","region":"Biobío","habitantes":20539,"anio_censo":2017},
+  "alto biobio": {"codigo":"08314","nombre_oficial":"Alto Biobío","provincia":"Biobío","region":"Biobío","habitantes":5965,"anio_censo":2017},
+  "temuco": {"codigo":"09101","nombre_oficial":"Temuco","provincia":"Cautín","region":"La Araucanía","habitantes":282415,"anio_censo":2017},
+  "carahue": {"codigo":"09102","nombre_oficial":"Carahue","provincia":"Cautín","region":"La Araucanía","habitantes":27050,"anio_censo":2017},
+  "cunco": {"codigo":"09103","nombre_oficial":"Cunco","provincia":"Cautín","region":"La Araucanía","habitantes":18929,"anio_censo":2017},
+  "curarrehue": {"codigo":"09104","nombre_oficial":"Curarrehue","provincia":"Cautín","region":"La Araucanía","habitantes":8282,"anio_censo":2017},
+  "freire": {"codigo":"09105","nombre_oficial":"Freire","provincia":"Cautín","region":"La Araucanía","habitantes":32384,"anio_censo":2017},
+  "galvarino": {"codigo":"09106","nombre_oficial":"Galvarino","provincia":"Cautín","region":"La Araucanía","habitantes":14684,"anio_censo":2017},
+  "gorbea": {"codigo":"09107","nombre_oficial":"Gorbea","provincia":"Cautín","region":"La Araucanía","habitantes":15660,"anio_censo":2017},
+  "lautaro": {"codigo":"09108","nombre_oficial":"Lautaro","provincia":"Cautín","region":"La Araucanía","habitantes":36803,"anio_censo":2017},
+  "loncoche": {"codigo":"09109","nombre_oficial":"Loncoche","provincia":"Cautín","region":"La Araucanía","habitantes":22900,"anio_censo":2017},
+  "melipeuco": {"codigo":"09110","nombre_oficial":"Melipeuco","provincia":"Cautín","region":"La Araucanía","habitantes":6636,"anio_censo":2017},
+  "nueva imperial": {"codigo":"09111","nombre_oficial":"Nueva Imperial","provincia":"Cautín","region":"La Araucanía","habitantes":40399,"anio_censo":2017},
+  "padre las casas": {"codigo":"09112","nombre_oficial":"Padre las Casas","provincia":"Cautín","region":"La Araucanía","habitantes":70717,"anio_censo":2017},
+  "perquenco": {"codigo":"09113","nombre_oficial":"Perquenco","provincia":"Cautín","region":"La Araucanía","habitantes":9094,"anio_censo":2017},
+  "pitrufquen": {"codigo":"09114","nombre_oficial":"Pitrufquén","provincia":"Cautín","region":"La Araucanía","habitantes":23440,"anio_censo":2017},
+  "pucon": {"codigo":"09115","nombre_oficial":"Pucón","provincia":"Cautín","region":"La Araucanía","habitantes":27060,"anio_censo":2017},
+  "saavedra": {"codigo":"09116","nombre_oficial":"Saavedra","provincia":"Cautín","region":"La Araucanía","habitantes":17015,"anio_censo":2017},
+  "teodoro schmidt": {"codigo":"09117","nombre_oficial":"Teodoro Schmidt","provincia":"Cautín","region":"La Araucanía","habitantes":14936,"anio_censo":2017},
+  "tolten": {"codigo":"09118","nombre_oficial":"Toltén","provincia":"Cautín","region":"La Araucanía","habitantes":12062,"anio_censo":2017},
+  "vilcun": {"codigo":"09119","nombre_oficial":"Vilcún","provincia":"Cautín","region":"La Araucanía","habitantes":24497,"anio_censo":2017},
+  "villarrica": {"codigo":"09120","nombre_oficial":"Villarrica","provincia":"Cautín","region":"La Araucanía","habitantes":54025,"anio_censo":2017},
+  "cholchol": {"codigo":"09121","nombre_oficial":"Cholchol","provincia":"Cautín","region":"La Araucanía","habitantes":10826,"anio_censo":2017},
+  "angol": {"codigo":"09201","nombre_oficial":"Angol","provincia":"Malleco","region":"La Araucanía","habitantes":47041,"anio_censo":2017},
+  "collipulli": {"codigo":"09202","nombre_oficial":"Collipulli","provincia":"Malleco","region":"La Araucanía","habitantes":23022,"anio_censo":2017},
+  "curacautin": {"codigo":"09203","nombre_oficial":"Curacautín","provincia":"Malleco","region":"La Araucanía","habitantes":17048,"anio_censo":2017},
+  "ercilla": {"codigo":"09204","nombre_oficial":"Ercilla","provincia":"Malleco","region":"La Araucanía","habitantes":11044,"anio_censo":2017},
+  "lonquimay": {"codigo":"09205","nombre_oficial":"Lonquimay","provincia":"Malleco","region":"La Araucanía","habitantes":14148,"anio_censo":2017},
+  "los sauces": {"codigo":"09206","nombre_oficial":"Los Sauces","provincia":"Malleco","region":"La Araucanía","habitantes":8800,"anio_censo":2017},
+  "lumaco": {"codigo":"09207","nombre_oficial":"Lumaco","provincia":"Malleco","region":"La Araucanía","habitantes":12083,"anio_censo":2017},
+  "puren": {"codigo":"09208","nombre_oficial":"Purén","provincia":"Malleco","region":"La Araucanía","habitantes":14217,"anio_censo":2017},
+  "renaico": {"codigo":"09209","nombre_oficial":"Renaico","provincia":"Malleco","region":"La Araucanía","habitantes":11070,"anio_censo":2017},
+  "traiguen": {"codigo":"09210","nombre_oficial":"Traiguén","provincia":"Malleco","region":"La Araucanía","habitantes":21501,"anio_censo":2017},
+  "victoria": {"codigo":"09211","nombre_oficial":"Victoria","provincia":"Malleco","region":"La Araucanía","habitantes":34517,"anio_censo":2017},
+  "valdivia": {"codigo":"14101","nombre_oficial":"Valdivia","provincia":"Valdivia","region":"Los Ríos","habitantes":166080,"anio_censo":2017},
+  "corral": {"codigo":"14102","nombre_oficial":"Corral","provincia":"Valdivia","region":"Los Ríos","habitantes":5557,"anio_censo":2017},
+  "futrono": {"codigo":"14103","nombre_oficial":"Futrono","provincia":"Valdivia","region":"Los Ríos","habitantes":17097,"anio_censo":2017},
+  "la union": {"codigo":"14104","nombre_oficial":"La Unión","provincia":"Valdivia","region":"Los Ríos","habitantes":40736,"anio_censo":2017},
+  "lago ranco": {"codigo":"14105","nombre_oficial":"Lago Ranco","provincia":"Valdivia","region":"Los Ríos","habitantes":12756,"anio_censo":2017},
+  "lanco": {"codigo":"14106","nombre_oficial":"Lanco","provincia":"Valdivia","region":"Los Ríos","habitantes":16031,"anio_censo":2017},
+  "los lagos": {"codigo":"14107","nombre_oficial":"Los Lagos","provincia":"Valdivia","region":"Los Ríos","habitantes":23360,"anio_censo":2017},
+  "mafil": {"codigo":"14108","nombre_oficial":"Máfil","provincia":"Valdivia","region":"Los Ríos","habitantes":9143,"anio_censo":2017},
+  "mariquina": {"codigo":"14109","nombre_oficial":"Mariquina","provincia":"Valdivia","region":"Los Ríos","habitantes":23680,"anio_censo":2017},
+  "paillaco": {"codigo":"14110","nombre_oficial":"Paillaco","provincia":"Valdivia","region":"Los Ríos","habitantes":22624,"anio_censo":2017},
+  "panguipulli": {"codigo":"14111","nombre_oficial":"Panguipulli","provincia":"Valdivia","region":"Los Ríos","habitantes":38530,"anio_censo":2017},
+  "rio bueno": {"codigo":"14112","nombre_oficial":"Río Bueno","provincia":"Valdivia","region":"Los Ríos","habitantes":36700,"anio_censo":2017},
+  "ranco": {"codigo":"14201","nombre_oficial":"Ranco","provincia":"Ranco","region":"Los Ríos","habitantes":12756,"anio_censo":2017},
+  "puerto montt": {"codigo":"10101","nombre_oficial":"Puerto Montt","provincia":"Llanquihue","region":"Los Lagos","habitantes":245902,"anio_censo":2017},
+  "calbuco": {"codigo":"10102","nombre_oficial":"Calbuco","provincia":"Llanquihue","region":"Los Lagos","habitantes":36074,"anio_censo":2017},
+  "cochamo": {"codigo":"10103","nombre_oficial":"Cochamó","provincia":"Llanquihue","region":"Los Lagos","habitantes":5229,"anio_censo":2017},
+  "fresia": {"codigo":"10104","nombre_oficial":"Fresia","provincia":"Llanquihue","region":"Los Lagos","habitantes":16073,"anio_censo":2017},
+  "frutillar": {"codigo":"10105","nombre_oficial":"Frutillar","provincia":"Llanquihue","region":"Los Lagos","habitantes":21067,"anio_censo":2017},
+  "los muermos": {"codigo":"10106","nombre_oficial":"Los Muermos","provincia":"Llanquihue","region":"Los Lagos","habitantes":20029,"anio_censo":2017},
+  "llanquihue": {"codigo":"10107","nombre_oficial":"Llanquihue","provincia":"Llanquihue","region":"Los Lagos","habitantes":22660,"anio_censo":2017},
+  "maullin": {"codigo":"10108","nombre_oficial":"Maullín","provincia":"Llanquihue","region":"Los Lagos","habitantes":17479,"anio_censo":2017},
+  "puerto varas": {"codigo":"10109","nombre_oficial":"Puerto Varas","provincia":"Llanquihue","region":"Los Lagos","habitantes":41418,"anio_censo":2017},
+  "castro": {"codigo":"10201","nombre_oficial":"Castro","provincia":"Chiloé","region":"Los Lagos","habitantes":44724,"anio_censo":2017},
+  "ancud": {"codigo":"10202","nombre_oficial":"Ancud","provincia":"Chiloé","region":"Los Lagos","habitantes":39946,"anio_censo":2017},
+  "chonchi": {"codigo":"10203","nombre_oficial":"Chonchi","provincia":"Chiloé","region":"Los Lagos","habitantes":13232,"anio_censo":2017},
+  "curaco de velez": {"codigo":"10204","nombre_oficial":"Curaco de Vélez","provincia":"Chiloé","region":"Los Lagos","habitantes":3148,"anio_censo":2017},
+  "dalcahue": {"codigo":"10205","nombre_oficial":"Dalcahue","provincia":"Chiloé","region":"Los Lagos","habitantes":14108,"anio_censo":2017},
+  "puqueldon": {"codigo":"10206","nombre_oficial":"Puqueldón","provincia":"Chiloé","region":"Los Lagos","habitantes":5073,"anio_censo":2017},
+  "queilen": {"codigo":"10207","nombre_oficial":"Queilén","provincia":"Chiloé","region":"Los Lagos","habitantes":4993,"anio_censo":2017},
+  "quellon": {"codigo":"10208","nombre_oficial":"Quellón","provincia":"Chiloé","region":"Los Lagos","habitantes":28608,"anio_censo":2017},
+  "quemchi": {"codigo":"10209","nombre_oficial":"Quemchi","provincia":"Chiloé","region":"Los Lagos","habitantes":10073,"anio_censo":2017},
+  "quinchao": {"codigo":"10210","nombre_oficial":"Quinchao","provincia":"Chiloé","region":"Los Lagos","habitantes":11009,"anio_censo":2017},
+  "osorno": {"codigo":"10301","nombre_oficial":"Osorno","provincia":"Osorno","region":"Los Lagos","habitantes":158960,"anio_censo":2017},
+  "puerto octay": {"codigo":"10302","nombre_oficial":"Puerto Octay","provincia":"Osorno","region":"Los Lagos","habitantes":11447,"anio_censo":2017},
+  "purranque": {"codigo":"10303","nombre_oficial":"Purranque","provincia":"Osorno","region":"Los Lagos","habitantes":24843,"anio_censo":2017},
+  "puyehue": {"codigo":"10304","nombre_oficial":"Puyehue","provincia":"Osorno","region":"Los Lagos","habitantes":13714,"anio_censo":2017},
+  "rio negro": {"codigo":"10305","nombre_oficial":"Río Negro","provincia":"Osorno","region":"Los Lagos","habitantes":17688,"anio_censo":2017},
+  "san juan de la costa": {"codigo":"10306","nombre_oficial":"San Juan de la Costa","provincia":"Osorno","region":"Los Lagos","habitantes":8919,"anio_censo":2017},
+  "san pablo": {"codigo":"10307","nombre_oficial":"San Pablo","provincia":"Osorno","region":"Los Lagos","habitantes":12613,"anio_censo":2017},
+  "chaiten": {"codigo":"10401","nombre_oficial":"Chaitén","provincia":"Palena","region":"Los Lagos","habitantes":7091,"anio_censo":2017},
+  "futaleufu": {"codigo":"10402","nombre_oficial":"Futaleufú","provincia":"Palena","region":"Los Lagos","habitantes":2568,"anio_censo":2017},
+  "hualaihue": {"codigo":"10403","nombre_oficial":"Hualaihué","provincia":"Palena","region":"Los Lagos","habitantes":10114,"anio_censo":2017},
+  "palena": {"codigo":"10404","nombre_oficial":"Palena","provincia":"Palena","region":"Los Lagos","habitantes":3147,"anio_censo":2017},
+  "coihaique": {"codigo":"11101","nombre_oficial":"Coihaique","provincia":"Coihaique","region":"Aysén del General Carlos Ibáñez del Campo","habitantes":51838,"anio_censo":2017},
+  "lago verde": {"codigo":"11102","nombre_oficial":"Lago Verde","provincia":"Coihaique","region":"Aysén del General Carlos Ibáñez del Campo","habitantes":1181,"anio_censo":2017},
+  "aysen": {"codigo":"11201","nombre_oficial":"Aysén","provincia":"Aysén","region":"Aysén del General Carlos Ibáñez del Campo","habitantes":34352,"anio_censo":2017},
+  "cisnes": {"codigo":"11202","nombre_oficial":"Cisnes","provincia":"Aysén","region":"Aysén del General Carlos Ibáñez del Campo","habitantes":6362,"anio_censo":2017},
+  "guaitecas": {"codigo":"11203","nombre_oficial":"Guaitecas","provincia":"Aysén","region":"Aysén del General Carlos Ibáñez del Campo","habitantes":868,"anio_censo":2017},
+  "cochrane": {"codigo":"11301","nombre_oficial":"Cochrane","provincia":"Capitán Prat","region":"Aysén del General Carlos Ibáñez del Campo","habitantes":3491,"anio_censo":2017},
+  "ohiggins": {"codigo":"11302","nombre_oficial":"O'Higgins","provincia":"Capitán Prat","region":"Aysén del General Carlos Ibáñez del Campo","habitantes":529,"anio_censo":2017},
+  "tortel": {"codigo":"11303","nombre_oficial":"Tortel","provincia":"Capitán Prat","region":"Aysén del General Carlos Ibáñez del Campo","habitantes":508,"anio_censo":2017},
+  "chile chico": {"codigo":"11401","nombre_oficial":"Chile Chico","provincia":"General Carrera","region":"Aysén del General Carlos Ibáñez del Campo","habitantes":4831,"anio_censo":2017},
+  "rio ibanez": {"codigo":"11402","nombre_oficial":"Río Ibáñez","provincia":"General Carrera","region":"Aysén del General Carlos Ibáñez del Campo","habitantes":2061,"anio_censo":2017},
+  "punta arenas": {"codigo":"12101","nombre_oficial":"Punta Arenas","provincia":"Magallanes","region":"Magallanes y de la Antártica Chilena","habitantes":136696,"anio_censo":2017},
+  "laguna blanca": {"codigo":"12102","nombre_oficial":"Laguna Blanca","provincia":"Magallanes","region":"Magallanes y de la Antártica Chilena","habitantes":429,"anio_censo":2017},
+  "rio verde": {"codigo":"12103","nombre_oficial":"Río Verde","provincia":"Magallanes","region":"Magallanes y de la Antártica Chilena","habitantes":534,"anio_censo":2017},
+  "san gregorio": {"codigo":"12104","nombre_oficial":"San Gregorio","provincia":"Magallanes","region":"Magallanes y de la Antártica Chilena","habitantes":856,"anio_censo":2017},
+  "cabo de hornos": {"codigo":"12201","nombre_oficial":"Cabo de Hornos","provincia":"Antártica Chilena","region":"Magallanes y de la Antártica Chilena","habitantes":2546,"anio_censo":2017},
+  "antartica": {"codigo":"12202","nombre_oficial":"Antártica","provincia":"Antártica Chilena","region":"Magallanes y de la Antártica Chilena","habitantes":150,"anio_censo":2017},
+  "puerto natales": {"codigo":"12301","nombre_oficial":"Puerto Natales","provincia":"Última Esperanza","region":"Magallanes y de la Antártica Chilena","habitantes":21647,"anio_censo":2017},
+  "torres del paine": {"codigo":"12302","nombre_oficial":"Torres del Paine","provincia":"Última Esperanza","region":"Magallanes y de la Antártica Chilena","habitantes":1423,"anio_censo":2017},
+  "porvenir": {"codigo":"12401","nombre_oficial":"Porvenir","provincia":"Tierra del Fuego","region":"Magallanes y de la Antártica Chilena","habitantes":6543,"anio_censo":2017},
+  "primavera": {"codigo":"12402","nombre_oficial":"Primavera","provincia":"Tierra del Fuego","region":"Magallanes y de la Antártica Chilena","habitantes":326,"anio_censo":2017},
+  "timaukel": {"codigo":"12403","nombre_oficial":"Timaukel","provincia":"Tierra del Fuego","region":"Magallanes y de la Antártica Chilena","habitantes":438,"anio_censo":2017},
+};
+
+// ── Búsqueda local de comunas (sin fetch, sin CORS) ──
+async function buscarComuna(nombreRaw) {
+  const key = normalizarTexto(nombreRaw);
+  if (key in comunasCache) return comunasCache[key];
+
+  const datos = COMUNAS_DB[key] || null;
+  if (datos) {
+    const resultado = {
+      nombre_oficial: datos.nombre_oficial,
+      region:    datos.region,
+      provincia: datos.provincia,
+      codigo:    datos.codigo,
+      habitantes: datos.habitantes.toLocaleString("es-CL"),
+      fuente_hab: `INE Censo ${datos.anio_censo}`,
+    };
+    comunasCache[key] = resultado;
+    return resultado;
+  }
+
+  comunasCache[key] = null;
+  return null;
+}
+
+function descargarComunas() {
+  if (datosComunas) blob(datosComunas.json, "comunas_normalizadas.json", "application/json");
+}
+
+// stubs compatibilidad
+function onSepChange(){}
+function previsualizarGen(){ procesarComunas(); }
+function normalizarGen(){}
+function descargarGenCSV(){}
+function descargarGenTXT(){}
+function descargarGenJSON(){ descargarComunas(); }
+</script>
+
+</div><!-- /page-wrap -->
+
+<script>
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  TEMA CLARO / OSCURO
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function toggleTema(){
+  document.body.classList.toggle('light');
+  localStorage.setItem('etl-tema', document.body.classList.contains('light') ? 'light' : 'dark');
+}
+if(localStorage.getItem('etl-tema')==='light') document.body.classList.add('light');
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  CANVAS CIELO NOCTURNO
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+(function(){
+  const cv = document.getElementById('sky-canvas');
+  const ctx = cv.getContext('2d');
+  let W, H, stars=[], raf;
+
+  function resize(){
+    W = cv.width  = window.innerWidth;
+    H = cv.height = Math.max(window.innerHeight, document.body.scrollHeight);
+  }
+  resize();
+  window.addEventListener('resize', ()=>{ resize(); buildStars(); });
+
+  function buildStars(){
+    stars = Array.from({length:260}, ()=>({
+      x: Math.random()*W,
+      y: Math.random()*H*0.72,
+      r: Math.random()*1.2+0.15,
+      a: Math.random(),
+      da: (Math.random()-.5)*.007
+    }));
+  }
+  buildStars();
+
+  const MR = 62;
+
+  function moonX(){ return W*0.82; }
+  function moonY(){ return 96; }
+
+  function drawMoon(){
+    const mx=moonX(), my=moonY();
+    // halo exterior
+    const halo=ctx.createRadialGradient(mx,my,MR*.7,mx,my,MR*2.6);
+    halo.addColorStop(0,'rgba(220,205,150,.11)');
+    halo.addColorStop(1,'rgba(220,205,150,0)');
+    ctx.beginPath(); ctx.arc(mx,my,MR*2.6,0,Math.PI*2);
+    ctx.fillStyle=halo; ctx.fill();
+
+    // disco lunar
+    const disc=ctx.createRadialGradient(mx-16,my-18,5,mx,my,MR);
+    disc.addColorStop(0,'#f6f0d8');
+    disc.addColorStop(0.55,'#ddd4a8');
+    disc.addColorStop(1,'rgba(180,165,105,0)');
+    ctx.beginPath(); ctx.arc(mx,my,MR,0,Math.PI*2);
+    ctx.fillStyle=disc; ctx.fill();
+
+    // cráteres
+    [{cx:-18,cy:12,r:8},{cx:16,cy:-20,r:6},{cx:7,cy:26,r:5},
+     {cx:-33,cy:-9,r:5},{cx:25,cy:9,r:4},{cx:-5,cy:-34,r:4}].forEach(c=>{
+      ctx.beginPath(); ctx.arc(mx+c.cx,my+c.cy,c.r,0,Math.PI*2);
+      ctx.fillStyle='rgba(130,118,80,.2)'; ctx.fill();
+    });
+
+    // sombra fase (cuarto creciente)
+    ctx.save();
+    ctx.beginPath(); ctx.arc(mx,my,MR,0,Math.PI*2);
+    ctx.clip();
+    ctx.beginPath(); ctx.arc(mx+MR*.52,my,MR*.88,0,Math.PI*2);
+    ctx.fillStyle='rgba(8,12,20,.78)'; ctx.fill();
+    ctx.restore();
+  }
+
+  function drawNebulae(){
+    [{x:.18,y:.12,rx:130,ry:65,c:'rgba(38,52,140,.1)'  },
+     {x:.6, y:.2, rx:100,ry:52,c:'rgba(65,28,115,.08)' },
+     {x:.88,y:.4, rx:80, ry:42,c:'rgba(18,46,100,.09)' }
+    ].forEach(n=>{
+      const ng=ctx.createRadialGradient(W*n.x,H*n.y,0,W*n.x,H*n.y,n.rx);
+      ng.addColorStop(0,n.c); ng.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.beginPath(); ctx.ellipse(W*n.x,H*n.y,n.rx,n.ry,0,0,Math.PI*2);
+      ctx.fillStyle=ng; ctx.fill();
+    });
+  }
+
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+
+    // fondo degradado noche
+    const bg=ctx.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#03060d');
+    bg.addColorStop(.45,'#070b17');
+    bg.addColorStop(1,'#0b0f1e');
+    ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+    drawNebulae();
+    drawMoon();
+
+    // velo inferior
+    const fog=ctx.createLinearGradient(0,H*.52,0,H);
+    fog.addColorStop(0,'rgba(8,12,20,0)');
+    fog.addColorStop(1,'rgba(8,12,20,.9)');
+    ctx.fillStyle=fog; ctx.fillRect(0,H*.52,W,H*.48);
+
+    // estrellas
+    stars.forEach(s=>{
+      s.a+=s.da;
+      if(s.a<0||s.a>1) s.da*=-1;
+      ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(215,228,255,${Math.max(0,Math.min(1,s.a))*.88+.06})`;
+      ctx.fill();
+    });
+
+    raf=requestAnimationFrame(frame);
+  }
+  frame();
+})();
+</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</body>
+</html>
